@@ -72,7 +72,7 @@ Disponibles en servidor con `optimizacion-server`, y automáticamente en **Un ju
 ### 2. Simplificación de Controles y Zoom integrado (`optimizacion-cliente`)
 
 Al iniciar por primera vez con `optimizacion-cliente`:
-1. **Zoom integrado (estilo OptiFine):** Mantén **`C`** para hacer zoom suave (`4x` por defecto) y usa la **rueda del ratón** mientras pulsas `C` para acercar o alejar entre `1.5x` y `12x` (se desactiva automáticamente si instalas `Ok Zoomer`, `Zoomify`, `WI Zoom`, `Just Zoom` o `Logical Zoom`).
+1. **Zoom integrado (estilo OptiFine):** Mantén **`Z`** para hacer el zoom clásico de OptiFine (`4x` con cámara suavizada al instante; se desactiva automáticamente si instalas `Ok Zoomer`, `Zoomify`, `WI Zoom`, `Just Zoom` o `Logical Zoom`).
 2. **Limpieza automática de teclas:** Conserva únicamente los controles indispensables y deja en **`Sin asignar`** todas las teclas secundarias o de debug de otros mods (como `F6/F7/F8` de DH, ModernFix, Dynamic FPS, EntityCulling o futuras colisiones).
 3. **Menú de Controles limpio:** Añade el botón **`Controles: Solo esenciales`** / **`Controles: Ver todos`** en *Opciones → Controles → Asignación de teclas* (se desactiva automáticamente si instalas `Controlling`, `Amecs`, `Keybind Search`, `Keybind Finder` o `Keyset`).
 
@@ -80,7 +80,7 @@ Al iniciar por primera vez con `optimizacion-cliente`:
 
 | Grupo | Identificador interno (`KeyMapping`) | Tecla por defecto | Notas |
 | :--- | :--- | :--- | :--- |
-| **Zoom del mod** | `key.optimizacion_cliente.zoom` | **`C`** (+ rueda ratón) | Zoom suave con cámara estabilizada. |
+| **Zoom del mod** | `key.optimizacion_cliente.zoom` | **`Z`** | Zoom 4x estilo OptiFine con cámara suave. |
 | **Movimiento** | `key.forward`, `key.back`, `key.left`, `key.right` | `W`, `S`, `A`, `D` | Movimiento básico. |
 | **Acción movimiento** | `key.jump`, `key.sneak`, `key.sprint` | `Espacio`, `Shift`, `Ctrl` | Saltar, agacharse, correr. |
 | **Combate / Uso** | `key.attack`, `key.use`, `key.pickItem` | `Clic Izq.`, `Clic Der.`, `Botón Central` | Picar/atacar, usar/poner bloque, copiar bloque. |

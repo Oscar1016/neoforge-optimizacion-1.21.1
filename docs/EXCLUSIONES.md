@@ -48,7 +48,7 @@ Si cualquiera de estos mods está instalado, nuestro límite de FPS cuando minim
 * `fpsreducer`
 
 ### C. Mods excluidos de Zoom (`modsZoomExcluidos`)
-Si instalas cualquiera de estos mods dedicados de zoom, nuestro zoom integrado (`C`) se desactiva automáticamente para no duplicar zoom ni chocar con teclas:
+Si instalas cualquiera de estos mods dedicados de zoom, nuestro zoom integrado (`Z`) se desactiva automáticamente para no duplicar zoom ni chocar con teclas:
 * `ok_zoomer`
 * `zoomify`
 * `wi_zoom`

@@ -129,7 +129,7 @@ public final class ClientOptConfig {
 
         builder.push("zoom");
         ENABLE_ZOOM = builder
-                .comment("Activa el zoom integrado (tecla C por defecto, ajustable con la rueda del raton).")
+                .comment("Activa el zoom estilo OptiFine (tecla Z por defecto, aumento 4x con camara suave).")
                 .define("activarZoom", true);
         ZOOM_DEFAULT_FACTOR = builder
                 .comment("Nivel de aumento inicial del zoom (4.0 = 4x).")

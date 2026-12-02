@@ -36,9 +36,9 @@ Nada más entrar a un mundo o al servidor, abre el chat (`T`) y elige un perfil 
 
 ## 3. Controles limpios y Zoom integrado (sin 200 teclas)
 
-* **Zoom integrado:** Mantén pulsada la tecla **`C`** para hacer zoom y gira la **rueda del ratón** para acercar o alejar más.
+* **Zoom integrado:** Mantén pulsada la tecla **`Z`** para hacer el zoom clásico de OptiFine (`4x` con cámara suave).
 * Al arrancar, **`optimizacion-cliente`** limpia las teclas de depuración que nadie usa y deja solo lo indispensable para jugar:
-  * **Zoom:** `C` (+ rueda del ratón)
+  * **Zoom:** `Z` (estilo OptiFine)
   * **Básico:** `WASD`, `Espacio` (saltar), `Shift` (agacharse), `Ctrl` (correr), `Clic Izq/Der/Central`, `E` (inventario), `Q` (soltar), `F` (otra mano), `1-9` (barra), `T` / `/` (chat y comandos), `Tab` (jugadores), `F5` (cámara), `F11` (pantalla completa), `F2` (captura).
   * **Opcionales si están instalados:** Shaders (`Iris`), Hablar/Silenciar (`Simple Voice Chat`) y Sacar/Cambiar Pokémon (`Pixelmon`/`Cobblemon`).
 * Si entras a **Opciones → Controles → Asignación de teclas**, verás arriba a la derecha el botón **`Controles: Solo esenciales`**.
