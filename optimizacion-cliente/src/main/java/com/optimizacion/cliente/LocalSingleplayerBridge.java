@@ -315,7 +315,7 @@ public final class LocalSingleplayerBridge {
             boolean wasEnabled = Boolean.TRUE.equals(configValue.getClass().getMethod("getValue").invoke(configValue));
             previousDhWorldGenState.putIfAbsent(dim, wasEnabled);
             if (wasEnabled) {
-                configValue.getClass().getMethod("setValue", Object.class).invoke(configValue, Boolean.FALSE);
+                setDhConfigValue(configValue, Boolean.FALSE);
             }
         } catch (ReflectiveOperationException ignored) {
         }
@@ -334,8 +334,17 @@ public final class LocalSingleplayerBridge {
             return;
         }
         try {
-            configValue.getClass().getMethod("setValue", Object.class).invoke(configValue, previous);
+            setDhConfigValue(configValue, previous);
         } catch (ReflectiveOperationException ignored) {
+        }
+    }
+
+    private static void setDhConfigValue(Object configValue, Object val) throws ReflectiveOperationException {
+        try {
+            configValue.getClass().getMethod("setValue", Object.class, String.class)
+                    .invoke(configValue, val, "Optimizacion Cliente");
+        } catch (NoSuchMethodException fallback) {
+            configValue.getClass().getMethod("setValue", Object.class).invoke(configValue, val);
         }
     }
 

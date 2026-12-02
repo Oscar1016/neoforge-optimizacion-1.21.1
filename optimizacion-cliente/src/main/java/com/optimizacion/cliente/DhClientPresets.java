@@ -80,7 +80,12 @@ public final class DhClientPresets {
 
     private static void setConfigValue(Object group, String getterName, Object value) throws ReflectiveOperationException {
         Object configVal = group.getClass().getMethod(getterName).invoke(group);
-        configVal.getClass().getMethod("setValue", Object.class).invoke(configVal, value);
+        try {
+            configVal.getClass().getMethod("setValue", Object.class, String.class)
+                    .invoke(configVal, value, "Optimizacion Cliente");
+        } catch (NoSuchMethodException fallback) {
+            configVal.getClass().getMethod("setValue", Object.class).invoke(configVal, value);
+        }
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

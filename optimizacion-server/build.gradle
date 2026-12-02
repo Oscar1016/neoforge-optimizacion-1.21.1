@@ -44,3 +44,7 @@ processResources {
         expand replaceProperties
     }
 }
+
+tasks.withType(JavaExec).configureEach {
+    standardInput = System.in
+}

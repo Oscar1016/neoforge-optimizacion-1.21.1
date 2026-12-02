@@ -26,6 +26,7 @@ Ni `optimizacion-server` ni `optimizacion-cliente` enlazan en tiempo de compilac
 * **Chunky (`Chunky-NeoForge-1.4.23`):** acceso mediante `org.popcraft.chunky.ChunkyProvider.get().getApi()` y los records `GenerationProgressEvent` / `GenerationCompleteEvent`. Los nombres de dimensión usan el formato `ResourceLocation` de NeoForge (`minecraft:overworld`, etc.).
 * **Distant Horizons (`3.3.3`):** acceso mediante `com.seibel.distanthorizons.api.DhApi$Delayed.configs` para leer/escribir `worldGenerator().enableDistantWorldGeneration()`, `graphics()`, `multiThreading()` y `debugging().debugKeybindings()`.
 * **Ventaja:** si quitas Chunky, Distant Horizons o Dynamic FPS, ambos mods siguen arrancando sin `NoClassDefFoundError`.
+* **Parche de arranque DH 3.3.3 + Chunky 1.4.23 (`DhChunkyStartupMixin`):** `AbstractChunkyAccessor.tryRunFirstTimeSetup()` en DH se dispara en el primer `ChunkEvent.Load` durante `createLevels()`, antes de que `ChunkyNeoForge` registre `ChunkyProvider` en `ServerStartingEvent`. Un `@Mixin` `@Pseudo` (habilitado mediante `IMixinConfigPlugin` únicamente si ambos mods están presentes, y desactivado en cliente si `optimizacion_server` ya está cargado) cancela el primer intento mientras `ChunkyProvider.get()` no esté listo, permitiendo que se enlace limpiamente en el siguiente chunk tras arrancar Chunky.
 
 ---
 

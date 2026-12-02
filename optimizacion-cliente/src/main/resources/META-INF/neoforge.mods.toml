@@ -9,8 +9,11 @@ displayName = "Optimizacion Cliente"
 authors = "${mod_authors}"
 description = '''
 Mod de optimizacion de cliente para NeoForge 1.21.1.
-Simplifica y limpia la pantalla de Controles, añade presets rapidos para Distant Horizons (/optc), optimiza PCs humildes sin chocar con Sodium/Iris/DynamicFPS e incluye soporte automatico en Singleplayer.
+Simplifica y limpia la pantalla de Controles, corrige el crash de arranque DH+Chunky en Singleplayer, añade presets rapidos para Distant Horizons (/optc) y optimiza PCs humildes sin chocar con Sodium/Iris/DynamicFPS.
 '''
+
+[[mixins]]
+config = "optimizacion_cliente.mixins.json"
 
 [[dependencies.optimizacion_cliente]]
 modId = "neoforge"

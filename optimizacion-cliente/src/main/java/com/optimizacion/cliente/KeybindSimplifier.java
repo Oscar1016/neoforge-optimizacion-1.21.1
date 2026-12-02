@@ -126,7 +126,12 @@ public final class KeybindSimplifier {
             }
             Object debugging = configs.getClass().getMethod("debugging").invoke(configs);
             Object debugKeys = debugging.getClass().getMethod("debugKeybindings").invoke(debugging);
-            debugKeys.getClass().getMethod("setValue", Object.class).invoke(debugKeys, Boolean.FALSE);
+            try {
+                debugKeys.getClass().getMethod("setValue", Object.class, String.class)
+                        .invoke(debugKeys, Boolean.FALSE, "Optimizacion Cliente");
+            } catch (NoSuchMethodException fallback) {
+                debugKeys.getClass().getMethod("setValue", Object.class).invoke(debugKeys, Boolean.FALSE);
+            }
         } catch (Throwable ignored) {
         }
     }

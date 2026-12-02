@@ -319,7 +319,7 @@ public final class ChunkyDhBridge {
             boolean wasEnabled = Boolean.TRUE.equals(current);
             previousDhWorldGenState.putIfAbsent(dimensionId, wasEnabled);
             if (wasEnabled) {
-                configValue.getClass().getMethod("setValue", Object.class).invoke(configValue, Boolean.FALSE);
+                setDhConfigValue(configValue, Boolean.FALSE);
             }
         } catch (ReflectiveOperationException ex) {
             LOGGER.debug("No se pudo pausar la generacion distante de DH", ex);
@@ -339,9 +339,18 @@ public final class ChunkyDhBridge {
             return;
         }
         try {
-            configValue.getClass().getMethod("setValue", Object.class).invoke(configValue, previous);
+            setDhConfigValue(configValue, previous);
         } catch (ReflectiveOperationException ex) {
             LOGGER.debug("No se pudo restaurar la generacion distante de DH", ex);
+        }
+    }
+
+    private static void setDhConfigValue(Object configValue, Object val) throws ReflectiveOperationException {
+        try {
+            configValue.getClass().getMethod("setValue", Object.class, String.class)
+                    .invoke(configValue, val, "Optimizacion Server");
+        } catch (NoSuchMethodException fallback) {
+            configValue.getClass().getMethod("setValue", Object.class).invoke(configValue, val);
         }
     }
 

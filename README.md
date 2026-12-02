@@ -43,6 +43,9 @@ Estos dos mods están diseñados para convivir sin conflictos con los mods de op
 
 ## Comandos simplificados
 
+### 1. Puente seguro Chunky ↔ Distant Horizons + Comandos simples (`/opt`)
+* **Corrección real de arranque DH + Chunky:** En NeoForge 1.21.1, `Distant Horizons 3.3.3` intenta enlazar `ChunkyProvider.get()` al cargar los primeros chunks del mundo antes de que `Chunky 1.4.23` termine de registrarse en `ServerStartingEvent`, provocando `IllegalStateException: Chunky is not loaded`. Ambos módulos incluyen un Mixin seguro (`DhChunkyStartupMixin`) que retrasa ese enlace hasta que Chunky está listo.
+
 ### Comandos de mundo y servidor (`/opt`)
 Disponibles en servidor con `optimizacion-server`, y automáticamente en **Un jugador** con `optimizacion-cliente`:
 
@@ -98,7 +101,7 @@ Requiere **JDK 21** y **Gradle** (con conexión a internet la primera vez para d
 ```bash
 git clone <URL_DE_TU_REPO>
 cd neoforge-optimizacion
-gradle build
+./gradlew build
 ```
 
 Los `.jar` generados aparecerán en:

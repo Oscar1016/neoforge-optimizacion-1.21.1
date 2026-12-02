@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.optimizacion.server.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.optimizacion.server.mixin.OptServerMixinPlugin",
+  "mixins": [
+    "DhChunkyStartupMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
