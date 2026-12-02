@@ -1,6 +1,12 @@
 # Optimizacion NeoForge 1.21.1 (`server` + `cliente`)
 
-Suite ligera de **dos mods independientes para Minecraft 1.21.1 (NeoForge `>= 21.1.262`)** diseñada para optimizar tanto servidores como partidas en solitario, coordinar **Chunky + Distant Horizons** sin romper los LODs y simplificar al máximo los comandos y la pantalla de **Controles**.
+## Idea general
+
+Este proyecto nace con un objetivo simple: **optimizar tu Minecraft 1.21.1 (NeoForge) sin tener que estar buscando decenas de mods por internet, probando compatibilidades a ciegas ni peleándote con crashes y 200 teclas duplicadas en Controles**.
+
+En lugar de complicarte, el mod se divide en dos piezas pensadas para funcionar juntas o por separado (`optimizacion-server` y `optimizacion-cliente`):
+* **Ahorra tiempo y errores:** ya viene preparado para convivir sin conflictos con los mejores mods de rendimiento (`Sodium`, `Iris`, `Distant Horizons`, `Chunky`, `Lithium`, `FerriteCore`, `ModernFix`, etc.) y con mods grandes que añadas después (`Pixelmon`, `Cobblemon`, dimensiones, `Simple Voice Chat`, `Create`, etc.).
+* **Arregla y unifica lo que suele romperse:** evita el crash de arranque entre `Distant Horizons + Chunky`, coordina la pregeneración con un comando simple (`/opt`), ofrece perfiles rápidos según tu PC (`/optc dh bajo|medio|alto`), añade **zoom clásico (`Z`)** y limpia la pantalla de **Controles** dejando solo lo indispensable.
 
 > **¿Eres amigo y solo quieres instalar y jugar?** Lee primero la [Guía rápida para amigos](docs/GUIA_AMIGOS.md).  
 > **¿Quieres entender cómo funciona o qué mods se excluyen automáticamente?** Mira [Arquitectura técnica](docs/ARQUITECTURA.md) y [Listas de exclusión](docs/EXCLUSIONES.md).
