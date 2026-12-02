@@ -47,6 +47,14 @@ Si cualquiera de estos mods está instalado, nuestro límite de FPS cuando minim
 * `dynamic_fps`
 * `fpsreducer`
 
-### C. Teclas protegidas (`teclasEsenciales` y `prefijosTeclasProtegidas`)
-* Conserva automáticamente los controles básicos de Vanilla, las teclas de shaders de **Iris**, **Simple Voice Chat** (`key.push_to_talk`, `key.mute_microphone`, `key.voice_chat`) y **Pixelmon/Cobblemon** (`throwpartypokemon`, `send_out`, cambiar Pokémon).
+### C. Mods excluidos de Zoom (`modsZoomExcluidos`)
+Si instalas cualquiera de estos mods dedicados de zoom, nuestro zoom integrado (`C`) se desactiva automáticamente para no duplicar zoom ni chocar con teclas:
+* `ok_zoomer`
+* `zoomify`
+* `wi_zoom`
+* `justzoom`
+* `logical_zoom`
+
+### D. Teclas protegidas (`teclasEsenciales` y `prefijosTeclasProtegidas`)
+* Conserva automáticamente la tecla de **Zoom** (`key.optimizacion_cliente.zoom`), los controles básicos de Vanilla, las teclas de shaders de **Iris**, **Simple Voice Chat** (`key.push_to_talk`, `key.mute_microphone`, `key.voice_chat`) y **Pixelmon/Cobblemon** (`throwpartypokemon`, `send_out`, cambiar Pokémon).
 * Si en el futuro instalas un mod del que quieras conservar **todas** sus teclas intactas (por ejemplo un minimapa), basta con añadir su prefijo (ej. `"key.xaero"`) en `prefijosTeclasProtegidas` dentro del archivo `config/optimizacion_cliente-client.toml`.

@@ -34,17 +34,19 @@ Nada más entrar a un mundo o al servidor, abre el chat (`T`) y elige un perfil 
 
 ---
 
-## 3. Controles limpios (sin 200 teclas)
+## 3. Controles limpios y Zoom integrado (sin 200 teclas)
 
-Al arrancar, **`optimizacion-cliente`** ya limpia las teclas de depuración que nadie usa y deja solo lo indispensable para jugar (moverse, saltar, agacharse, correr, inventario, soltar, atacar/usar, `1-9`, chat y shaders si llevas Iris).
-
+* **Zoom integrado:** Mantén pulsada la tecla **`C`** para hacer zoom y gira la **rueda del ratón** para acercar o alejar más.
+* Al arrancar, **`optimizacion-cliente`** limpia las teclas de depuración que nadie usa y deja solo lo indispensable para jugar:
+  * **Zoom:** `C` (+ rueda del ratón)
+  * **Básico:** `WASD`, `Espacio` (saltar), `Shift` (agacharse), `Ctrl` (correr), `Clic Izq/Der/Central`, `E` (inventario), `Q` (soltar), `F` (otra mano), `1-9` (barra), `T` / `/` (chat y comandos), `Tab` (jugadores), `F5` (cámara), `F11` (pantalla completa), `F2` (captura).
+  * **Opcionales si están instalados:** Shaders (`Iris`), Hablar/Silenciar (`Simple Voice Chat`) y Sacar/Cambiar Pokémon (`Pixelmon`/`Cobblemon`).
 * Si entras a **Opciones → Controles → Asignación de teclas**, verás arriba a la derecha el botón **`Controles: Solo esenciales`**.
 * Si algún día instalas un mod extra (por ejemplo un mapa) y quieres ver todas sus teclas, pulsa ese botón para cambiar a **`Controles: Ver todos`**, asigna tu tecla y vuelve a ocultarlo.
 * Si prefieres volver a las teclas originales de todos los mods, escribe en el chat:
   ```text
   /optc controles restaurar
   ```
-* Si instalamos mods como **Chat de Voz (Simple Voice Chat)** o **Pixelmon/Cobblemon**, el mod ya respeta sus teclas principales (hablar/silenciar y sacar/cambiar Pokémon).
 
 ---
 

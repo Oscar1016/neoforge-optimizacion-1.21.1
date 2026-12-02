@@ -69,12 +69,36 @@ Disponibles en servidor con `optimizacion-server`, y automáticamente en **Un ju
 
 ---
 
-## Simplificación automática de Controles
+### 2. Simplificación de Controles y Zoom integrado (`optimizacion-cliente`)
 
 Al iniciar por primera vez con `optimizacion-cliente`:
-1. Conserva únicamente los controles esenciales (movimiento, inventario, combate, barra `1-9`, chat, perspectiva, captura y, si usas Iris, las teclas de shaders).
-2. Deja en **`Sin asignar`** las teclas secundarias o de depuración que añaden los mods (como teclas de debug de Distant Horizons `F6/F7/F8`, ModernFix, Dynamic FPS, EntityCulling, etc.) y resuelve cualquier choque de teclas.
-3. Añade un botón arriba a la derecha en **Opciones → Controles → Asignación de teclas**: **`Controles: Solo esenciales`** / **`Controles: Ver todos`** para que no tengas que buscar entre 200 teclas nunca más.
+1. **Zoom integrado (estilo OptiFine):** Mantén **`C`** para hacer zoom suave (`4x` por defecto) y usa la **rueda del ratón** mientras pulsas `C` para acercar o alejar entre `1.5x` y `12x` (se desactiva automáticamente si instalas `Ok Zoomer`, `Zoomify`, `WI Zoom`, `Just Zoom` o `Logical Zoom`).
+2. **Limpieza automática de teclas:** Conserva únicamente los controles indispensables y deja en **`Sin asignar`** todas las teclas secundarias o de debug de otros mods (como `F6/F7/F8` de DH, ModernFix, Dynamic FPS, EntityCulling o futuras colisiones).
+3. **Menú de Controles limpio:** Añade el botón **`Controles: Solo esenciales`** / **`Controles: Ver todos`** en *Opciones → Controles → Asignación de teclas* (se desactiva automáticamente si instalas `Controlling`, `Amecs`, `Keybind Search`, `Keybind Finder` o `Keyset`).
+
+#### Lista completa de teclas conservadas por defecto
+
+| Grupo | Identificador interno (`KeyMapping`) | Tecla por defecto | Notas |
+| :--- | :--- | :--- | :--- |
+| **Zoom del mod** | `key.optimizacion_cliente.zoom` | **`C`** (+ rueda ratón) | Zoom suave con cámara estabilizada. |
+| **Movimiento** | `key.forward`, `key.back`, `key.left`, `key.right` | `W`, `S`, `A`, `D` | Movimiento básico. |
+| **Acción movimiento** | `key.jump`, `key.sneak`, `key.sprint` | `Espacio`, `Shift`, `Ctrl` | Saltar, agacharse, correr. |
+| **Combate / Uso** | `key.attack`, `key.use`, `key.pickItem` | `Clic Izq.`, `Clic Der.`, `Botón Central` | Picar/atacar, usar/poner bloque, copiar bloque. |
+| **Inventario y barra** | `key.inventory`, `key.drop`, `key.swapOffhand`, `key.hotbar.1`–`9` | `E`, `Q`, `F`, `1`–`9` | Inventario, soltar ítem, mano secundaria y hotbar. |
+| **Chat y vista** | `key.chat`, `key.command`, `key.playerlist`, `key.togglePerspective`, `key.fullscreen`, `key.screenshot` | `T`, `/`, `Tab`, `F5`, `F11`, `F2` | Chat, comandos, lista de jugadores, cámara, pantalla completa y captura. |
+| **Iris (si está)** | `iris.keybind.toggleShaders`, `iris.keybind.shaderPackSelection` | `K`, `O` *(según Iris)* | Activar/desactivar shaders y selector. |
+| **Voz (si está)** | `key.push_to_talk`, `key.mute_microphone`, `key.voice_chat` | Según Simple Voice Chat | Hablar, silenciar micro y menú de voz. |
+| **Pokémon (si está)** | `key.cobblemon.*` (`throwpartypokemon`, `upshiftparty`, `downshiftparty`), `key.pixelmon.*` (`send_out`, `next_pokemon`, `prev_pokemon`) | Según Cobblemon / Pixelmon | Sacar Pokémon y rotar equipo. |
+
+---
+
+### 3. Cómo funciona el mod internamente (resumen rápido)
+
+* **Sin chocar con otros mods de FPS/RAM:** No reescribe lo que ya hacen `Sodium`, `Lithium`, `FerriteCore`, `ModernFix` o `AllTheLeaks`. Actúa como capa coordinadora y cubre lo que falta (puente DH+Chunky, ahorro de mobs lejanos seguro para granjas/mods, limpieza de controles, presets y zoom).
+* **Singleplayer y Servidor:**
+  * En **servidor dedicado**, instala `optimizacion-server` + mods compartidos.
+  * En **cliente**, instala `optimizacion-cliente` + mods de cliente/compartidos; si juegas **en solitario** sin `optimizacion-server`, `optimizacion-cliente` activa `/opt` y el puente Chunky+DH automáticamente.
+  * Si tienes **ambos `.jar`** en `mods/` jugando solo, no se duplican ni chocan.
 
 ---
 

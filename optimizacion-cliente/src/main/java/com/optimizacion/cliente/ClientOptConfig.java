@@ -21,6 +21,19 @@ public final class ClientOptConfig {
     public static final ModConfigSpec.IntValue UNFOCUSED_FPS_LIMIT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> UNFOCUSED_FPS_EXCLUDED_MODS;
 
+    public static final ModConfigSpec.BooleanValue ENABLE_ZOOM;
+    public static final ModConfigSpec.DoubleValue ZOOM_DEFAULT_FACTOR;
+    public static final ModConfigSpec.BooleanValue ZOOM_SMOOTH_CAMERA;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ZOOM_EXCLUDED_MODS;
+
+    public static final List<String> DEFAULT_ZOOM_EXCLUDED_MODS = List.of(
+            "ok_zoomer",
+            "zoomify",
+            "wi_zoom",
+            "justzoom",
+            "logical_zoom"
+    );
+
     public static final List<String> DEFAULT_CONTROLS_EXCLUDED_MODS = List.of(
             "controlling",
             "amecs",
@@ -64,6 +77,7 @@ public final class ClientOptConfig {
             "key.hotbar.7",
             "key.hotbar.8",
             "key.hotbar.9",
+            "key.optimizacion_cliente.zoom",
             "iris.keybind.toggleShaders",
             "iris.keybind.shaderPackSelection",
             "key.push_to_talk",
@@ -111,6 +125,21 @@ public final class ClientOptConfig {
         UNFOCUSED_FPS_EXCLUDED_MODS = builder
                 .comment("Mods de ahorro de FPS en segundo plano que desactivan automaticamente nuestro limite alternativo.")
                 .defineListAllowEmpty("modsExcluidosFpsSegundoPlano", DEFAULT_UNFOCUSED_FPS_EXCLUDED_MODS, () -> "", obj -> obj instanceof String);
+        builder.pop();
+
+        builder.push("zoom");
+        ENABLE_ZOOM = builder
+                .comment("Activa el zoom integrado (tecla C por defecto, ajustable con la rueda del raton).")
+                .define("activarZoom", true);
+        ZOOM_DEFAULT_FACTOR = builder
+                .comment("Nivel de aumento inicial del zoom (4.0 = 4x).")
+                .defineInRange("factorZoomInicial", 4.0, 1.5, 12.0);
+        ZOOM_SMOOTH_CAMERA = builder
+                .comment("Suaviza la camara automaticamente mientras mantienes pulsada la tecla de zoom.")
+                .define("camaraSuaveEnZoom", true);
+        ZOOM_EXCLUDED_MODS = builder
+                .comment("Si hay otro mod de zoom instalado, el nuestro se desactiva para evitar conflictos.")
+                .defineListAllowEmpty("modsZoomExcluidos", DEFAULT_ZOOM_EXCLUDED_MODS, () -> "", obj -> obj instanceof String);
         builder.pop();
 
         SPEC = builder.build();
