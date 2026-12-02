@@ -1,0 +1,21 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.142' apply false
+}
+
+subprojects {
+    apply plugin: 'java-library'
+
+    version = project.mod_version
+    group = project.mod_group_id
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+    repositories {
+        mavenLocal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+}

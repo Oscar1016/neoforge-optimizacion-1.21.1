@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "optimizacion_server"
+version = "${mod_version}"
+displayName = "Optimizacion Server"
+authors = "${mod_authors}"
+description = '''
+Mod de optimizacion de servidor para NeoForge 1.21.1.
+Coordina Chunky + Distant Horizons sin conflictos, simplifica comandos (/opt) y optimiza entidades lejanas y MSPT de forma segura con otros mods.
+'''
+
+[[dependencies.optimizacion_server]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.optimizacion_server]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"

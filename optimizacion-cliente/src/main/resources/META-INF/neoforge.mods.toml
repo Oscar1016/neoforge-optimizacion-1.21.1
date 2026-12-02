@@ -1,0 +1,27 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "optimizacion_cliente"
+version = "${mod_version}"
+displayName = "Optimizacion Cliente"
+authors = "${mod_authors}"
+description = '''
+Mod de optimizacion de cliente para NeoForge 1.21.1.
+Simplifica y limpia la pantalla de Controles, añade presets rapidos para Distant Horizons (/optc), optimiza PCs humildes sin chocar con Sodium/Iris/DynamicFPS e incluye soporte automatico en Singleplayer.
+'''
+
+[[dependencies.optimizacion_cliente]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.optimizacion_cliente]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "CLIENT"

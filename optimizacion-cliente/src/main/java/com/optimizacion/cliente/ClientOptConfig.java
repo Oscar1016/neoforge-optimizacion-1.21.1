@@ -1,0 +1,92 @@
+package com.optimizacion.cliente;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.List;
+
+/**
+ * Configuracion de cliente: limpieza de controles, presets de DH y ahorro en segundo plano.
+ */
+public final class ClientOptConfig {
+    public static final ModConfigSpec SPEC;
+
+    public static final ModConfigSpec.BooleanValue AUTO_CLEAN_CONTROLS;
+    public static final ModConfigSpec.BooleanValue CONTROLS_CLEAN_ALREADY_APPLIED;
+    public static final ModConfigSpec.BooleanValue HIDE_UNBOUND_CONTROLS_IN_UI;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> ESSENTIAL_KEYS;
+
+    public static final ModConfigSpec.BooleanValue ENABLE_UNFOCUSED_FPS_FALLBACK;
+    public static final ModConfigSpec.IntValue UNFOCUSED_FPS_LIMIT;
+
+    public static final List<String> DEFAULT_ESSENTIAL_KEYS = List.of(
+            "key.forward",
+            "key.back",
+            "key.left",
+            "key.right",
+            "key.jump",
+            "key.sneak",
+            "key.sprint",
+            "key.attack",
+            "key.use",
+            "key.pickItem",
+            "key.drop",
+            "key.swapOffhand",
+            "key.inventory",
+            "key.chat",
+            "key.command",
+            "key.playerlist",
+            "key.togglePerspective",
+            "key.fullscreen",
+            "key.screenshot",
+            "key.hotbar.1",
+            "key.hotbar.2",
+            "key.hotbar.3",
+            "key.hotbar.4",
+            "key.hotbar.5",
+            "key.hotbar.6",
+            "key.hotbar.7",
+            "key.hotbar.8",
+            "key.hotbar.9",
+            "iris.keybind.toggleShaders",
+            "iris.keybind.shaderPackSelection"
+    );
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+
+        builder.push("controles_simplificados");
+        AUTO_CLEAN_CONTROLS = builder
+                .comment("Limpia automaticamente teclas secundarias y conflictos la primera vez que arranca el mod.")
+                .define("limpiarControlesAlIniciar", true);
+        CONTROLS_CLEAN_ALREADY_APPLIED = builder
+                .comment("Marca interna para no sobrescribir tus cambios manuales tras la primera limpieza.")
+                .define("limpiezaInicialAplicada", false);
+        HIDE_UNBOUND_CONTROLS_IN_UI = builder
+                .comment("Oculta en la pantalla de Controles las teclas sin asignar para dejar solo lo indispensable.")
+                .define("ocultarTeclasSinAsignarEnMenu", true);
+        ESSENTIAL_KEYS = builder
+                .comment("Lista blanca de identificadores de teclas (KeyMapping.getName) que se conservan asignadas.")
+                .defineListAllowEmpty("teclasEsenciales", DEFAULT_ESSENTIAL_KEYS, () -> "", obj -> obj instanceof String);
+        builder.pop();
+
+        builder.push("rendimiento_cliente");
+        ENABLE_UNFOCUSED_FPS_FALLBACK = builder
+                .comment("Limita FPS cuando Minecraft esta en segundo plano (se desactiva solo si Dynamic FPS esta instalado).")
+                .define("limitarFpsSegundoPlano", true);
+        UNFOCUSED_FPS_LIMIT = builder
+                .comment("FPS maximos cuando la ventana no esta enfocada (si no usas Dynamic FPS).")
+                .defineInRange("fpsSegundoPlano", 15, 5, 60);
+        builder.pop();
+
+        SPEC = builder.build();
+    }
+
+    private ClientOptConfig() {
+    }
+
+    public static void saveIfLoaded() {
+        if (SPEC.isLoaded()) {
+            SPEC.save();
+        }
+    }
+}
