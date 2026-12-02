@@ -44,6 +44,7 @@ Al arrancar, **`optimizacion-cliente`** ya limpia las teclas de depuración que 
   ```text
   /optc controles restaurar
   ```
+* Si instalamos mods como **Chat de Voz (Simple Voice Chat)** o **Pixelmon/Cobblemon**, el mod ya respeta sus teclas principales (hablar/silenciar y sacar/cambiar Pokémon).
 
 ---
 

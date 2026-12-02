@@ -75,6 +75,22 @@ Al iniciar por primera vez con `optimizacion-cliente`:
 
 ---
 
+## Compatibilidad con mods grandes (Pixelmon, Cobblemon, Dimensiones, Chat de Voz)
+
+Tanto `optimizacion-server` como `optimizacion-cliente` están diseñados para **no interferir con mods de contenido**:
+- El ahorro de ticks de servidor solo afecta a mobs genéricos de Vanilla (`minecraft:*`); **nunca** toca entidades de `Pixelmon`, `Cobblemon`, jefes o NPCs de mods de dimensiones.
+- El limpiador de Controles conserva automáticamente teclas clave si instalas **Simple Voice Chat** (`hablar` / `silenciar`) o **Pixelmon/Cobblemon** (`sacar/cambiar Pokémon`), además de poder restaurar o ver todo con un clic en Controles.
+
+### Qué mods externos vigilar si metes Pixelmon o Dimensiones
+Si añades mods muy pesados de criaturas o dimensiones nuevas, los que suelen ser más sensibles (para quitar o ajustar primero si algo falla) son:
+1. **`zfastnoise`** — Si un mod de dimensiones usa generadores propios y da terreno raro o error al entrar, quita `zfastnoise`.
+2. **`Lithium`** — Con Pixelmon/Cobblemon muy complejos, en algunos casos hay que desactivar su mixin de tracking/IA o quitarlo si aparece un crash de entidades.
+3. **`ModernFix` + `Distant Horizons`** — En modpacks pesados, si el mundo se queda congelado cargando al ~51%, prueba quitar `ModernFix` o ajustar sus hilos.
+4. **`EntityCulling`** — Si algún Pokémon/criatura grande parpadea o desaparece tras la hierba, añádelo a excepciones en la config de `EntityCulling` o quítalo.
+5. **`Iris` (`1.8.14-beta.1`)** — Si el launcher da error de versión o un shader falla con dimensiones oscuras, usa versión estable o quita `Iris` si no necesitas shaders.
+
+---
+
 ## Compilación desde el código fuente
 
 Requiere **JDK 21** y **Gradle** (con conexión a internet la primera vez para descargar NeoForge `21.1.262`):

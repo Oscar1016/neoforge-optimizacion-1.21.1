@@ -48,7 +48,16 @@ public final class ClientOptConfig {
             "key.hotbar.8",
             "key.hotbar.9",
             "iris.keybind.toggleShaders",
-            "iris.keybind.shaderPackSelection"
+            "iris.keybind.shaderPackSelection",
+            "key.push_to_talk",
+            "key.mute_microphone",
+            "key.voice_chat",
+            "key.cobblemon.throwpartypokemon",
+            "key.cobblemon.upshiftparty",
+            "key.cobblemon.downshiftparty",
+            "key.pixelmon.send_out",
+            "key.pixelmon.next_pokemon",
+            "key.pixelmon.prev_pokemon"
     );
 
     static {

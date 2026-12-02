@@ -1,5 +1,6 @@
 package com.optimizacion.server;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -10,8 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
- * Optimiza el uso de CPU en servidor saltando ticks redundantes solo en mobs genericos lejanos.
- * Nunca toca jugadores, aldeanos, mascotas, jefes ni entidades con nombre personalizado.
+ * Optimiza el uso de CPU en servidor saltando ticks redundantes solo en mobs genericos lejanos de Vanilla.
+ * Nunca toca entidades de otros mods (Pixelmon, Cobblemon, bosses de dimensiones, etc.),
+ * ni jugadores, aldeanos, mascotas, jefes o entidades con nombre personalizado.
  */
 public final class DistantEntityOptimizer {
 
@@ -48,6 +50,11 @@ public final class DistantEntityOptimizer {
     }
 
     private static boolean isProtectedEntity(Mob mob) {
+        // Proteger cualquier entidad de mods externos (Pixelmon, Cobblemon, dimensiones, NPCs, etc.)
+        String namespace = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace();
+        if (!"minecraft".equals(namespace)) {
+            return true;
+        }
         if (mob.hasCustomName() || mob.isPersistenceRequired() || mob.isVehicle()) {
             return true;
         }
