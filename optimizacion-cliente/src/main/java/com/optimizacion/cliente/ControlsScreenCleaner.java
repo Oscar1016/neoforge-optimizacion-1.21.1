@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.slf4j.Logger;
 
@@ -24,11 +25,15 @@ public final class ControlsScreenCleaner {
     private static final Map<KeyBindsScreen, List<KeyBindsList.Entry>> ORIGINAL_ENTRIES = new WeakHashMap<>();
     private static Field keyEntryField;
     private static boolean keyFieldLookupAttempted = false;
+    private static Boolean conflictingControlsModChecked = null;
 
     private ControlsScreenCleaner() {
     }
 
     public static void onScreenInitPost(ScreenEvent.Init.Post event) {
+        if (hasConflictingControlsMod()) {
+            return;
+        }
         if (!(event.getScreen() instanceof KeyBindsScreen screen)) {
             return;
         }
@@ -97,6 +102,21 @@ public final class ControlsScreenCleaner {
 
         children.addAll(filtered);
         list.setScrollAmount(0.0);
+    }
+
+    private static boolean hasConflictingControlsMod() {
+        if (conflictingControlsModChecked != null) {
+            return conflictingControlsModChecked;
+        }
+        for (String modId : ClientOptConfig.CONTROLS_SCREEN_EXCLUDED_MODS.get()) {
+            if (ModList.get().isLoaded(modId)) {
+                conflictingControlsModChecked = true;
+                LOGGER.info("ControlsScreenCleaner desactivado por compatibilidad con '{}'.", modId);
+                return true;
+            }
+        }
+        conflictingControlsModChecked = false;
+        return false;
     }
 
     private static boolean shouldDisplayKey(KeyBindsList.KeyEntry entry) {

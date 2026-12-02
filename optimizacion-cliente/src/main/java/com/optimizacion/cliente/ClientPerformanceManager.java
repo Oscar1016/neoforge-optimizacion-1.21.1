@@ -9,6 +9,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  */
 public final class ClientPerformanceManager {
     private static Integer savedFramerateLimit = null;
+    private static Boolean conflictingFpsModChecked = null;
 
     private ClientPerformanceManager() {
     }
@@ -18,8 +19,8 @@ public final class ClientPerformanceManager {
             restoreFpsIfNeeded();
             return;
         }
-        // Si Dynamic FPS esta instalado, cedemos el control por completo para evitar conflictos.
-        if (ModList.get().isLoaded("dynamic_fps")) {
+        // Si Dynamic FPS o FPS Reducer estan instalados, cedemos el control por completo para evitar conflictos.
+        if (hasConflictingFpsMod()) {
             restoreFpsIfNeeded();
             return;
         }
@@ -34,6 +35,20 @@ public final class ClientPerformanceManager {
         } else {
             restoreFpsIfNeeded();
         }
+    }
+
+    private static boolean hasConflictingFpsMod() {
+        if (conflictingFpsModChecked != null) {
+            return conflictingFpsModChecked;
+        }
+        for (String modId : ClientOptConfig.UNFOCUSED_FPS_EXCLUDED_MODS.get()) {
+            if (ModList.get().isLoaded(modId)) {
+                conflictingFpsModChecked = true;
+                return true;
+            }
+        }
+        conflictingFpsModChecked = false;
+        return false;
     }
 
     private static void restoreFpsIfNeeded() {

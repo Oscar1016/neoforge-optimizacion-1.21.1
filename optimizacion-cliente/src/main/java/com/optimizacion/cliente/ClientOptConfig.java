@@ -14,9 +14,26 @@ public final class ClientOptConfig {
     public static final ModConfigSpec.BooleanValue CONTROLS_CLEAN_ALREADY_APPLIED;
     public static final ModConfigSpec.BooleanValue HIDE_UNBOUND_CONTROLS_IN_UI;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ESSENTIAL_KEYS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> PROTECTED_KEY_PREFIXES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> CONTROLS_SCREEN_EXCLUDED_MODS;
 
     public static final ModConfigSpec.BooleanValue ENABLE_UNFOCUSED_FPS_FALLBACK;
     public static final ModConfigSpec.IntValue UNFOCUSED_FPS_LIMIT;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> UNFOCUSED_FPS_EXCLUDED_MODS;
+
+    public static final List<String> DEFAULT_CONTROLS_EXCLUDED_MODS = List.of(
+            "controlling",
+            "amecs",
+            "amecsapi",
+            "keybind_search",
+            "keybindfinder",
+            "keyset"
+    );
+
+    public static final List<String> DEFAULT_UNFOCUSED_FPS_EXCLUDED_MODS = List.of(
+            "dynamic_fps",
+            "fpsreducer"
+    );
 
     public static final List<String> DEFAULT_ESSENTIAL_KEYS = List.of(
             "key.forward",
@@ -76,15 +93,24 @@ public final class ClientOptConfig {
         ESSENTIAL_KEYS = builder
                 .comment("Lista blanca de identificadores de teclas (KeyMapping.getName) que se conservan asignadas.")
                 .defineListAllowEmpty("teclasEsenciales", DEFAULT_ESSENTIAL_KEYS, () -> "", obj -> obj instanceof String);
+        PROTECTED_KEY_PREFIXES = builder
+                .comment("Prefijos de teclas (ej. 'key.xaero') que nunca se desasignan si quieres conservar todas las teclas de un mod concreto.")
+                .defineListAllowEmpty("prefijosTeclasProtegidas", List.of(), () -> "", obj -> obj instanceof String);
+        CONTROLS_SCREEN_EXCLUDED_MODS = builder
+                .comment("Mods que modifican el menu de Controles; si hay alguno presente, nuestro filtro visual se desactiva para evitar choques.")
+                .defineListAllowEmpty("modsExcluidosMenuControles", DEFAULT_CONTROLS_EXCLUDED_MODS, () -> "", obj -> obj instanceof String);
         builder.pop();
 
         builder.push("rendimiento_cliente");
         ENABLE_UNFOCUSED_FPS_FALLBACK = builder
-                .comment("Limita FPS cuando Minecraft esta en segundo plano (se desactiva solo si Dynamic FPS esta instalado).")
+                .comment("Limita FPS cuando Minecraft esta en segundo plano (se desactiva solo si hay un mod dedicado instalado).")
                 .define("limitarFpsSegundoPlano", true);
         UNFOCUSED_FPS_LIMIT = builder
-                .comment("FPS maximos cuando la ventana no esta enfocada (si no usas Dynamic FPS).")
+                .comment("FPS maximos cuando la ventana no esta enfocada (si no usas Dynamic FPS ni FPS Reducer).")
                 .defineInRange("fpsSegundoPlano", 15, 5, 60);
+        UNFOCUSED_FPS_EXCLUDED_MODS = builder
+                .comment("Mods de ahorro de FPS en segundo plano que desactivan automaticamente nuestro limite alternativo.")
+                .defineListAllowEmpty("modsExcluidosFpsSegundoPlano", DEFAULT_UNFOCUSED_FPS_EXCLUDED_MODS, () -> "", obj -> obj instanceof String);
         builder.pop();
 
         SPEC = builder.build();

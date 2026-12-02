@@ -40,9 +40,9 @@ public final class KeybindSimplifier {
         int kept = 0;
         int unbound = 0;
 
-        // Primera pasada: conservar esenciales y registrar sus teclas fisicas para evitar choques
+        // Primera pasada: conservar esenciales/protegidas y registrar sus teclas fisicas para evitar choques
         for (KeyMapping mapping : options.keyMappings) {
-            if (essentials.contains(mapping.getName())) {
+            if (isEssentialOrProtected(mapping, essentials)) {
                 if (mapping.isUnbound()) {
                     mapping.setKey(mapping.getDefaultKey());
                 }
@@ -59,7 +59,7 @@ public final class KeybindSimplifier {
 
         // Segunda pasada: desasignar cualquier otra tecla secundaria o de relleno de mods
         for (KeyMapping mapping : options.keyMappings) {
-            if (!essentials.contains(mapping.getName())) {
+            if (!isEssentialOrProtected(mapping, essentials)) {
                 if (!mapping.isUnbound()) {
                     mapping.setKey(InputConstants.UNKNOWN);
                     unbound++;
@@ -99,6 +99,19 @@ public final class KeybindSimplifier {
             }
         }
         return new CleanSummary(active, unbound);
+    }
+
+    private static boolean isEssentialOrProtected(KeyMapping mapping, Set<String> essentials) {
+        String name = mapping.getName();
+        if (essentials.contains(name)) {
+            return true;
+        }
+        for (String prefix : ClientOptConfig.PROTECTED_KEY_PREFIXES.get()) {
+            if (!prefix.isEmpty() && name.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void disableDistantHorizonsDebugKeys() {

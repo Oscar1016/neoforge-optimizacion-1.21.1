@@ -2,8 +2,10 @@ package com.optimizacion.server;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
+import java.util.List;
+
 /**
- * Configuracion ligera del modulo de servidor.
+ * Configuracion ligera del modulo de servidor con listas de exclusion para maxima compatibilidad.
  */
 public final class ServerOptConfig {
     public static final ModConfigSpec SPEC;
@@ -16,6 +18,60 @@ public final class ServerOptConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_DISTANT_MOB_THROTTLE;
     public static final ModConfigSpec.IntValue DISTANT_MOB_RANGE_BLOCKS;
     public static final ModConfigSpec.IntValue DISTANT_MOB_TICK_INTERVAL;
+    public static final ModConfigSpec.BooleanValue ONLY_THROTTLE_VANILLA_MOBS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EXCLUDED_ENTITY_IDS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EXCLUDED_ENTITY_NAMESPACES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> CONFLICTING_THROTTLE_MODS;
+
+    public static final List<String> DEFAULT_EXCLUDED_ENTITY_IDS = List.of(
+            "minecraft:villager",
+            "minecraft:wandering_trader",
+            "minecraft:zombie_villager",
+            "minecraft:iron_golem",
+            "minecraft:snow_golem",
+            "minecraft:bee",
+            "minecraft:allay",
+            "minecraft:warden",
+            "minecraft:elder_guardian",
+            "minecraft:ravager",
+            "minecraft:evoker",
+            "minecraft:vindicator",
+            "minecraft:axolotl",
+            "minecraft:dolphin",
+            "minecraft:sniffer",
+            "minecraft:camel",
+            "minecraft:trader_llama"
+    );
+
+    public static final List<String> DEFAULT_EXCLUDED_NAMESPACES = List.of(
+            "pixelmon",
+            "cobblemon",
+            "minecolonies",
+            "create",
+            "twilightforest",
+            "aether",
+            "blue_skies",
+            "alexsmobs",
+            "alexscaves",
+            "iceandfire",
+            "cataclysm",
+            "mowziesmobs",
+            "born_in_chaos_v1",
+            "bosses_of_mass_destruction",
+            "ars_nouveau",
+            "guardvillagers",
+            "easy_villagers",
+            "touhou_little_maid"
+    );
+
+    public static final List<String> DEFAULT_CONFLICTING_THROTTLE_MODS = List.of(
+            "servercore",
+            "performant",
+            "immersive_optimization",
+            "cobblemonoptimizer",
+            "adaptive_performance_tweaks",
+            "adaptive_performance_tweaks_spawn"
+    );
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -45,6 +101,18 @@ public final class ServerOptConfig {
         DISTANT_MOB_TICK_INTERVAL = builder
                 .comment("Ejecuta 1 de cada N ticks completos en mobs lejanos (2 = mitad de carga).")
                 .defineInRange("intervaloTickMobsLejanos", 3, 2, 6);
+        ONLY_THROTTLE_VANILLA_MOBS = builder
+                .comment("Si es true, solo optimiza mobs del namespace minecraft: y protege automaticamente todos los mods externos.")
+                .define("soloMobsVanilla", true);
+        EXCLUDED_ENTITY_IDS = builder
+                .comment("Entidades concretas que nunca deben perder ticks (granjas de hierro, abejas, aldeanos, bosses, etc.).")
+                .defineListAllowEmpty("entidadesExcluidas", DEFAULT_EXCLUDED_ENTITY_IDS, () -> "", obj -> obj instanceof String);
+        EXCLUDED_ENTITY_NAMESPACES = builder
+                .comment("Namespaces de mods cuyas entidades nunca seran tocadas (util aunque desactives soloMobsVanilla).")
+                .defineListAllowEmpty("modsEntidadesExcluidos", DEFAULT_EXCLUDED_NAMESPACES, () -> "", obj -> obj instanceof String);
+        CONFLICTING_THROTTLE_MODS = builder
+                .comment("Si alguno de estos mods de ticks esta instalado, nuestro ahorro de mobs se desactiva para no chocar.")
+                .defineListAllowEmpty("modsGestoresTicksExcluidos", DEFAULT_CONFLICTING_THROTTLE_MODS, () -> "", obj -> obj instanceof String);
         builder.pop();
 
         SPEC = builder.build();

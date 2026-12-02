@@ -3,7 +3,7 @@
 Suite ligera de **dos mods independientes para Minecraft 1.21.1 (NeoForge `>= 21.1.262`)** diseñada para optimizar tanto servidores como partidas en solitario, coordinar **Chunky + Distant Horizons** sin romper los LODs y simplificar al máximo los comandos y la pantalla de **Controles**.
 
 > **¿Eres amigo y solo quieres instalar y jugar?** Lee primero la [Guía rápida para amigos](docs/GUIA_AMIGOS.md).  
-> **¿Quieres entender cómo funciona por dentro?** Mira [Arquitectura técnica](docs/ARQUITECTURA.md).
+> **¿Quieres entender cómo funciona o qué mods se excluyen automáticamente?** Mira [Arquitectura técnica](docs/ARQUITECTURA.md) y [Listas de exclusión](docs/EXCLUSIONES.md).
 
 ---
 
