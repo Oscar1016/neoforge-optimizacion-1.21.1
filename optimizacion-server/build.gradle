@@ -48,7 +48,6 @@ dependencies {
     // Mods compartidos seguros para servidor, cargados dinamicamente solo si no existen ya en mods/.
     // Se excluye zfastnoise porque rompe generadores de dimensiones personalizadas.
     bundledMods('maven.modrinth:distanthorizons:9w34y8ai')
-    bundledMods('maven.modrinth:chunky:LuFhm4eU')
     bundledMods('maven.modrinth:lithium:DDUrRVCA')
     bundledMods('maven.modrinth:ferrite-core:x7kQWVju')
     bundledMods('maven.modrinth:modernfix:bxqTIGhS')
@@ -86,7 +85,6 @@ def prepareBundledMods = tasks.register('prepareBundledMods') {
 
         def nameMap = [
                 'distanthorizons': 'distanthorizons.jar',
-                'chunky'         : 'chunky.jar',
                 'lithium'        : 'lithium.jar',
                 'ferrite-core'   : 'ferritecore.jar',
                 'modernfix'      : 'modernfix.jar',

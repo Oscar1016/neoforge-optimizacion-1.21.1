@@ -1,6 +1,8 @@
 package com.optimizacion.server;
 
 import com.mojang.logging.LogUtils;
+import com.optimizacion.server.dh.DhPregenBridge;
+import com.optimizacion.server.dh.MedidorMspt;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -19,7 +21,8 @@ public final class OptimizacionServerMod {
     public static final String MOD_ID = "optimizacion_server";
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private final ChunkyDhBridge bridge = new ChunkyDhBridge();
+    private final MedidorMspt medidor = new MedidorMspt();
+    private final DhPregenBridge bridge = new DhPregenBridge(medidor);
 
     public OptimizacionServerMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerOptConfig.SPEC);
@@ -45,18 +48,18 @@ public final class OptimizacionServerMod {
     }
 
     private void onServerStarted(ServerStartedEvent event) {
-        bridge.onServerStarted();
+        bridge.alArrancarServidor();
     }
 
     private void onServerStopping(ServerStoppingEvent event) {
-        bridge.onServerStopping();
+        bridge.alPararServidor();
     }
 
     private void onServerTickPre(ServerTickEvent.Pre event) {
-        bridge.onServerTickPre();
+        medidor.preTick();
     }
 
     private void onServerTickPost(ServerTickEvent.Post event) {
-        bridge.onServerTick(event.getServer());
+        medidor.postTick();
     }
 }
