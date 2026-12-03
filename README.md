@@ -1,5 +1,8 @@
 # Optimizacion NeoForge 1.21.1 (`Cliente` + `Server`)
 
+## [⬇️ Descargar la última versión](https://github.com/Oscar1016/neoforge-optimizacion-1.21.1/releases/latest)
+Dentro hay solo 2 archivos: `optimizacion-cliente-…jar` (para jugar) y `optimizacion-server-…jar` (para el servidor dedicado).
+
 Mod **todo-en-uno (`Plug & Play`)** para **Minecraft 1.21.1 (NeoForge)** pensado para instalar un solo archivo en `mods/` y jugar al instante con el máximo rendimiento posible, tanto en vanilla como en modpacks grandes con `Cobblemon`, `Pixelmon`, `Create`, mods de dimensiones o chat de voz.
 
 > **¿Solo quieres instalarlo y jugar?** Ve directo a la [Guía rápida para jugadores y amigos](docs/GUIA_AMIGOS.md).  

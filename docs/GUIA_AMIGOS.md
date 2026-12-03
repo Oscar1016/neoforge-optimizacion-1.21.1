@@ -8,7 +8,7 @@ Esta guía resume lo único que necesitas para empezar a jugar con el mod en **M
 
 1. Instala **NeoForge `21.1.262` o superior** para Minecraft **1.21.1**.
 2. Asigna **entre 4 GB y 6 GB de RAM** en tu launcher (si metes muchos mods de contenido extra, puedes subir a 6–8 GB).
-3. Copia el archivo en tu carpeta `mods/`:
+3. Descarga el archivo desde **[⬇️ Descargar la última versión](https://github.com/Oscar1016/neoforge-optimizacion-1.21.1/releases/latest)** y cópialo en tu carpeta `mods/`:
    * **Para jugar (Un jugador o entrar a un servidor):** coloca **`optimizacion-cliente-1.1.0.jar`**.
    * **Solo para el servidor dedicado:** coloca **`optimizacion-server-1.1.0.jar`**.
 
