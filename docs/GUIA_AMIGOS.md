@@ -9,8 +9,8 @@ Esta guía resume lo único que necesitas para empezar a jugar con el mod en **M
 1. Instala **NeoForge `21.1.262` o superior** para Minecraft **1.21.1**.
 2. Asigna **entre 4 GB y 6 GB de RAM** en tu launcher (si metes muchos mods de contenido extra, puedes subir a 6–8 GB).
 3. Copia el archivo en tu carpeta `mods/`:
-   * **Para jugar (Un jugador o entrar a un servidor):** coloca **`optimizacion-cliente-1.0.0.jar`**.
-   * **Solo para el servidor dedicado:** coloca **`optimizacion-server-1.0.0.jar`**.
+   * **Para jugar (Un jugador o entrar a un servidor):** coloca **`optimizacion-cliente-1.1.0.jar`**.
+   * **Solo para el servidor dedicado:** coloca **`optimizacion-server-1.1.0.jar`**.
 
 No hace falta descargar aparte Sodium, Iris, Distant Horizons, Lithium ni nada de eso: **ya vienen dentro del mismo archivo**. Chunky ya no viene incluido; si quieres usarlo, instálalo aparte y el mod lo respeta y corrige el crash de arranque con Distant Horizons. Y si tú ya tienes alguno de los mods incluidos en `mods/` (o usas otros como `Embeddium`/`Oculus`), el mod los detecta al arrancar y omite su copia interna para no provocar errores ni crashes.
 

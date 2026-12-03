@@ -82,7 +82,7 @@ Pulsa `º` para abrir el panel: elige la calidad de Distant Horizons (**Mínimo*
 
 1. Usa **Minecraft 1.21.1** con **NeoForge 21.1.262 o superior**.
 2. Mete en la carpeta `mods/`:
-   * **Jugadores / Un jugador:** solo `optimizacion-cliente-1.0.0.jar`.
-   * **Servidor dedicado:** solo `optimizacion-server-1.0.0.jar`.
+   * **Jugadores / Un jugador:** solo `optimizacion-cliente-1.1.0.jar`.
+   * **Servidor dedicado:** solo `optimizacion-server-1.1.0.jar`.
 3. Asigna **entre 4 GB y 6 GB de RAM** (o más solo si juegas un modpack gigante).
 4. Entra al mundo. Pulsa `º` para abrir el panel si quieres cambiar la calidad (no hace falta: se ajusta sola).
