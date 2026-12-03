@@ -1,139 +1,85 @@
-# Optimizacion NeoForge 1.21.1 (`server` + `cliente`)
+# Optimizacion NeoForge 1.21.1 (`Cliente` + `Server`)
 
-## Idea general
+Mod **todo-en-uno (`Plug & Play`)** para **Minecraft 1.21.1 (NeoForge)** pensado para instalar un solo archivo en `mods/` y jugar al instante con el máximo rendimiento posible, tanto en vanilla como en modpacks grandes con `Cobblemon`, `Pixelmon`, `Create`, mods de dimensiones o chat de voz.
 
-Este proyecto nace con un objetivo simple: **optimizar tu Minecraft 1.21.1 (NeoForge) sin tener que estar buscando decenas de mods por internet, probando compatibilidades a ciegas ni peleándote con crashes y 200 teclas duplicadas en Controles**.
-
-En lugar de complicarte, el mod se divide en dos piezas pensadas para funcionar juntas o por separado (`optimizacion-server` y `optimizacion-cliente`):
-* **Ahorra tiempo y errores:** ya viene preparado para convivir sin conflictos con los mejores mods de rendimiento (`Sodium`, `Iris`, `Distant Horizons`, `Chunky`, `Lithium`, `FerriteCore`, `ModernFix`, etc.) y con mods grandes que añadas después (`Pixelmon`, `Cobblemon`, dimensiones, `Simple Voice Chat`, `Create`, etc.).
-* **Arregla y unifica lo que suele romperse:** evita el crash de arranque entre `Distant Horizons + Chunky`, coordina la pregeneración con un comando simple (`/opt`), ofrece perfiles rápidos según tu PC (`/optc dh bajo|medio|alto`), añade **zoom clásico (`Z`)** y limpia la pantalla de **Controles** dejando solo lo indispensable.
-
-> **¿Eres amigo y solo quieres instalar y jugar?** Lee primero la [Guía rápida para amigos](docs/GUIA_AMIGOS.md).  
-> **¿Quieres entender cómo funciona o qué mods se excluyen automáticamente?** Mira [Arquitectura técnica](docs/ARQUITECTURA.md) y [Listas de exclusión](docs/EXCLUSIONES.md).
+> **¿Solo quieres instalarlo y jugar?** Ve directo a la [Guía rápida para jugadores y amigos](docs/GUIA_AMIGOS.md).  
+> **¿Quieres entender cómo se organiza por dentro o qué protege?** Mira [Cómo funciona internamente](docs/ARQUITECTURA.md) y [Compatibilidad y exclusiones](docs/EXCLUSIONES.md).
 
 ---
 
-## Estructura del proyecto
+## Cómo funciona cada parte del mod
 
-| Módulo | Mod ID | Dónde se instala | Qué hace |
-| :--- | :--- | :--- | :--- |
-| **`optimizacion-server`** | `optimizacion_server` | Servidor dedicado *(opcional en Singleplayer)* | Coordina Chunky ↔ Distant Horizons, frena pregeneración por MSPT alto, optimiza ticks de mobs lejanos y añade `/opt`. |
-| **`optimizacion-cliente`** | `optimizacion_cliente` | Cliente *(sirve para entrar al server y para jugar solo)* | Limpia teclas inútiles/en conflicto, simplifica el menú de Controles, añade presets `/optc dh`, limita FPS en segundo plano si falta Dynamic FPS y activa `/opt` en Singleplayer si no está `optimizacion-server`. |
+### 1. Paquete todo-en-uno inteligente (`1 archivo en mods/`)
+En lugar de tener 20 o 30 archivos sueltos en tu carpeta `mods/`, el proyecto se divide en dos archivos independientes que ya llevan todo lo necesario dentro:
+* **`optimizacion-cliente` (`Mods` del jugador / Un jugador):** Incluye dentro **15 mods clave** de rendimiento y calidad de vida:
+  * **Gráficos y FPS:** `Sodium`, `Iris`, `ImmediatelyFast`, `EntityCulling`, `BadOptimizations`, `Dynamic FPS` y `Borderless Window`.
+  * **Horizonte lejano y pregeneración:** `Distant Horizons` y `Chunky`.
+  * **Lógica, RAM, XP y red:** `Lithium`, `FerriteCore`, `ModernFix`, `AllTheLeaks`, `Clumps` y `PacketFixer`.
+* **`optimizacion-server` (Servidor dedicado):** Incluye únicamente los **8 mods seguros para servidor** (`Distant Horizons`, `Chunky`, `Lithium`, `FerriteCore`, `ModernFix`, `AllTheLeaks`, `Clumps` y `PacketFixer`), sin ningún mod gráfico de cliente.
+
+**Detección automática sin duplicados:**
+- Si ya tienes en `mods/` alguno de los mods incluidos (por ejemplo una versión propia de `Sodium` o `Chunky`) o una alternativa incompatible (como `Embeddium` u `Oculus`), el cargador interno **omite automáticamente** su copia interna para evitar crashes por mod duplicado y respeta el mod que hayas puesto tú.
+- Si alguien coloca por error el archivo de cliente dentro de un servidor dedicado, el mod **desactiva la parte gráfica** automáticamente y deja funcionando solo los parches y mods de servidor.
+- **No incluye `zfastnoise`** de forma intencional porque rompe generadores de terreno en mods de dimensiones personalizadas.
+
+### 2. Coordinación automática Chunky ↔ Distant Horizons
+- **Arranque sin crashes:** Corrige el fallo clásico entre `Distant Horizons` y `Chunky` al cargar el mundo cuando ambos están juntos.
+- **Cero conflictos al pregenerar:** Cuando inicias una pregeneración con `/opt pregen` (o directamente con `/chunky start`), el mod **pausa automáticamente** la generación distante de Distant Horizons para que no compitan por la CPU ni dejen huecos, vigila los `MSPT` del servidor para frenar momentáneamente si la carga sube demasiado y **reanuda Distant Horizons** automáticamente al terminar.
+
+### 3. Protección de granjas y mods externos en servidor
+- **Granjas intactas:** Utiliza `Lithium` sin alterar las mecánicas vanilla de redstone, tolvas, pistones, cultivos o spawners, y `Clumps` para agrupar orbes de experiencia y evitar lag en granjas de XP.
+- **Ahorro seguro en entidades lejanas:** Reduce ticks innecesarios únicamente en mobs comunes de Minecraft vanilla inactivos lejos de cualquier jugador (a más de 64 bloques), protegiendo siempre:
+  - Todos los jugadores, aldeanos, vendedores, golems de hierro/nieve, abejas, allays, shulkers, ranas, tortugas, armadillos, mascotas, jefes y mobs de raids.
+  - Mobs cayendo en trampas, flotando en corrientes de agua/burbujas, en lava/fuego, usando portales, recibiendo daño, con nombre/etiqueta, en cría o crecimiento, o fijando un objetivo.
+  - Todas las entidades de mods externos (`Cobblemon`, `Pixelmon`, `Create`, mods de dimensiones, jefes añadidos, etc.).
+  - Si ya tienes otro gestor de ticks instalado (como `ServerCore` o similar), esta optimización se apaga sola para no duplicar trabajo.
+
+### 4. Gráficos fluidos, Perfiles DH, Zoom y Controles limpios
+- **Perfiles rápidos de Distant Horizons (`/optc dh`):** Ajusta distancia y calidad en un segundo según la potencia de tu PC (`bajo`, `medio`, `alto`) o pausa/reanuda la generación distante sin perderte entre decenas de menús.
+- **Zoom clásico (`Z`):** Mantiene el zoom `4x` con cámara suave estilo OptiFine; si instalas un mod de zoom dedicado (`Zoomify`, `Ok Zoomer`, `WI Zoom`, etc.), el zoom integrado se desactiva solo.
+- **Controles sin molestias:** Al arrancar por primera vez limpia únicamente teclas de depuración que nadie usa y resuelve colisiones, **conservando intactos** los controles de tus mods (`Cobblemon`, `Create`, `JEI/EMI/REI`, minimapas, chat de voz, `Iris`, etc.). Además añade un botón rápido en *Opciones → Controles → Asignación de teclas* para ocultar o mostrar las teclas sin asignar.
+- **Ahorro al minimizar:** Reduce el consumo cuando el juego está en segundo plano mediante `Dynamic FPS` (o con su propio limitador de respaldo si quitas `Dynamic FPS`).
 
 ---
 
-## Lista de mods probada y compatibilidad
-
-Estos dos mods están diseñados para convivir sin conflictos con los mods de optimización modernos de **NeoForge 1.21.1**:
-
-| Mod | Versión revisada | Dónde va | Función principal |
-| :--- | :--- | :--- | :--- |
-| **Sodium** | `0.8.14-beta.3+mc1.21.1` | Solo Cliente | Motor de renderizado principal (FPS). *Requiere NeoForge ≥ 21.1.262.* |
-| **Iris** | `1.8.14-beta.1+mc1.21.1` | Solo Cliente | Soporte de Shaders (compatible con Sodium 0.8). *(Nota: revisar si tu launcher exige versión estable para `1.21.1`).* |
-| **ImmediatelyFast** | `1.6.15+1.21.1` | Solo Cliente | Optimiza texto, GUI y render inmediato. |
-| **Dynamic FPS** | `3.11.4` | Solo Cliente | Reduce FPS/consumo cuando minimizas el juego. |
-| **Borderless Window** | `1.7.5_1` | Solo Cliente | Ventana sin bordes *(opcional)*. |
-| **EntityCulling** | `1.12.2-mc1.21.1` | Cliente *(seguro omitir en dedicado)* | Oculta entidades/bloques detrás de paredes. |
-| **BadOptimizations** | `3.0.1` | Cliente / Ambos | Micro-optimizaciones de lógica de cliente (lightmap, cielo, etc.). |
-| **Distant Horizons** | `3.3.3` | Servidor + Cliente | Horizonte lejano con LODs. |
-| **Chunky** | `NeoForge-1.4.23` | Servidor + Cliente | Pregeneración de chunks reales sin tirones al explorar. |
-| **Lithium** | `0.15.4+mc1.21.1` | Servidor + Cliente | Optimiza físicas, IA y ticks del juego. |
-| **FerriteCore** | `7.0.3` | Servidor + Cliente | Reduce drásticamente el consumo de RAM. |
-| **ModernFix** | `5.28.0+mc1.21.1` | Servidor + Cliente | Acelera arranque y corrige fugas/ineficiencias. |
-| **AllTheLeaks** | `1.1.16` | Servidor + Cliente | Previene fugas de memoria en partidas largas. |
-| **Clumps** | `19.0.0.1` | Servidor + Cliente | Agrupa orbes de experiencia para evitar lag en granjas. |
-| **Fast Noise (`zfastnoise`)** | `1.0.13+1.21.1` | Servidor + Cliente | Acelera el cálculo de ruido de generación de mundo. *(Incompatible con Moonrise/AntiXray).* |
-| **PacketFixer** | `3.3.1` | Servidor + Cliente | Evita errores de paquetes de red en modpacks grandes *(opcional)*. |
-
----
-
-## Comandos simplificados
-
-### 1. Puente seguro Chunky ↔ Distant Horizons + Comandos simples (`/opt`)
-* **Corrección real de arranque DH + Chunky:** En NeoForge 1.21.1, `Distant Horizons 3.3.3` intenta enlazar `ChunkyProvider.get()` al cargar los primeros chunks del mundo antes de que `Chunky 1.4.23` termine de registrarse en `ServerStartingEvent`, provocando `IllegalStateException: Chunky is not loaded`. Ambos módulos incluyen un Mixin seguro (`DhChunkyStartupMixin`) que retrasa ese enlace hasta que Chunky está listo.
+## Todos los comandos y para qué sirven
 
 ### Comandos de mundo y servidor (`/opt`)
-Disponibles en servidor con `optimizacion-server`, y automáticamente en **Un jugador** con `optimizacion-cliente`:
+Funcionan en **servidor dedicado** (con permisos de operador) y automáticamente en **Un jugador** (para el dueño del mundo):
 
-* `/opt pregen <radio>` — Inicia Chunky centrado en ti (o en el spawn) en un radio de bloques y **pausa automáticamente** la generación distante conflictiva de Distant Horizons. Al finalizar, la restaura.
-* `/opt pause` — Pausa la pregeneración y restaura Distant Horizons.
-* `/opt resume` — Reanuda la pregeneración coordinada.
-* `/opt stop` — Detiene por completo la tarea y restaura Distant Horizons.
-* `/opt status` — Muestra TPS, MSPT, RAM usada/máxima, progreso de Chunky y estado de DH.
-* `/opt limpiar` — Solicita limpieza de memoria libre en el servidor.
+| Comando | Para qué sirve |
+| :--- | :--- |
+| `/opt pregen <radio>` | Pregenera el mundo con Chunky alrededor de tu posición (radio en bloques entre `128` y `30000`) y pausa automáticamente Distant Horizons hasta acabar. |
+| `/opt pause` | Pausa la pregeneración en curso y reactiva Distant Horizons mientras tanto. |
+| `/opt resume` | Reanuda una pregeneración pausada volviendo a pausar Distant Horizons. |
+| `/opt stop` | Detiene por completo la pregeneración y restaura Distant Horizons. |
+| `/opt status` | Muestra el rendimiento actual (`TPS`, `MSPT`, RAM usada/máxima), progreso de pregeneración y estado de Distant Horizons. |
+| `/opt limpiar` | Solicita una limpieza de memoria libre para liberar RAM disponible al instante. |
 
 ### Comandos de cliente (`/optc`)
-* `/optc dh bajo` — Preset para **PC humilde** (distancia LOD 64, calidad baja, 1 hilo).
-* `/optc dh medio` — Preset **equilibrado** (distancia LOD 128, calidad media, 2 hilos).
-* `/optc dh alto` — Preset **alto** (distancia LOD 256, calidad alta, 4 hilos).
-* `/optc dh pausar` / `/optc dh reanudar` — Pausa o reanuda la generación distante de DH.
-* `/optc controles limpiar` — Desasigna teclas inútiles/debug y resuelve colisiones dejando lo indispensable.
-* `/optc controles restaurar` — Devuelve todas las teclas a su valor por defecto.
-* `/optc controles ocultar on|off` — Oculta o muestra teclas sin asignar dentro del menú de Controles.
-* `/optc controles estado` — Resume cuántas teclas activas y desasignadas hay.
-* `/optc estado` — Muestra qué mods de optimización compatibles están cargados.
+Disponibles siempre para cada jugador en su propio cliente:
+
+| Comando | Para qué sirve |
+| :--- | :--- |
+| `/optc dh bajo` | Aplica el perfil ligero de Distant Horizons (distancia corta y 1 hilo, ideal para PCs modestos). |
+| `/optc dh medio` | Aplica el perfil equilibrado de Distant Horizons (buena distancia y 2 hilos). |
+| `/optc dh alto` | Aplica el perfil alto de Distant Horizons (máxima distancia y detalle, para PCs potentes). |
+| `/optc dh pausar` | Pausa manualmente la generación de terreno lejano en Distant Horizons dentro de tu cliente. |
+| `/optc dh reanudar` | Vuelve a activar la generación de terreno lejano en Distant Horizons. |
+| `/optc controles limpiar` | Ejecuta una limpieza más profunda de teclas secundarias dejando lo esencial y los mods protegidos. |
+| `/optc controles restaurar` | Devuelve todas las teclas a su configuración por defecto original. |
+| `/optc controles ocultar on` | Oculta las teclas sin asignar dentro de la pantalla de Controles para ver el menú limpio. |
+| `/optc controles ocultar off` | Vuelve a mostrar todas las teclas en el menú de Controles. |
+| `/optc controles estado` | Indica cuántas teclas están activas, cuántas sin asignar y cómo está configurado el menú. |
+| `/optc estado` | Muestra la lista de mods de optimización compatibles detectados y activos en tu juego. |
 
 ---
 
-### 2. Simplificación de Controles y Zoom integrado (`optimizacion-cliente`)
+## Instalación rápida
 
-Al iniciar por primera vez con `optimizacion-cliente`:
-1. **Zoom integrado (estilo OptiFine):** Mantén **`Z`** para hacer el zoom clásico de OptiFine (`4x` con cámara suavizada al instante; se desactiva automáticamente si instalas `Ok Zoomer`, `Zoomify`, `WI Zoom`, `Just Zoom` o `Logical Zoom`).
-2. **Limpieza automática de teclas:** Conserva únicamente los controles indispensables y deja en **`Sin asignar`** todas las teclas secundarias o de debug de otros mods (como `F6/F7/F8` de DH, ModernFix, Dynamic FPS, EntityCulling o futuras colisiones).
-3. **Menú de Controles limpio:** Añade el botón **`Controles: Solo esenciales`** / **`Controles: Ver todos`** en *Opciones → Controles → Asignación de teclas* (se desactiva automáticamente si instalas `Controlling`, `Amecs`, `Keybind Search`, `Keybind Finder` o `Keyset`).
-
-#### Lista completa de teclas conservadas por defecto
-
-| Grupo | Identificador interno (`KeyMapping`) | Tecla por defecto | Notas |
-| :--- | :--- | :--- | :--- |
-| **Zoom del mod** | `key.optimizacion_cliente.zoom` | **`Z`** | Zoom 4x estilo OptiFine con cámara suave. |
-| **Movimiento** | `key.forward`, `key.back`, `key.left`, `key.right` | `W`, `S`, `A`, `D` | Movimiento básico. |
-| **Acción movimiento** | `key.jump`, `key.sneak`, `key.sprint` | `Espacio`, `Shift`, `Ctrl` | Saltar, agacharse, correr. |
-| **Combate / Uso** | `key.attack`, `key.use`, `key.pickItem` | `Clic Izq.`, `Clic Der.`, `Botón Central` | Picar/atacar, usar/poner bloque, copiar bloque. |
-| **Inventario y barra** | `key.inventory`, `key.drop`, `key.swapOffhand`, `key.hotbar.1`–`9` | `E`, `Q`, `F`, `1`–`9` | Inventario, soltar ítem, mano secundaria y hotbar. |
-| **Chat y vista** | `key.chat`, `key.command`, `key.playerlist`, `key.togglePerspective`, `key.fullscreen`, `key.screenshot` | `T`, `/`, `Tab`, `F5`, `F11`, `F2` | Chat, comandos, lista de jugadores, cámara, pantalla completa y captura. |
-| **Iris (si está)** | `iris.keybind.toggleShaders`, `iris.keybind.shaderPackSelection` | `K`, `O` *(según Iris)* | Activar/desactivar shaders y selector. |
-| **Voz (si está)** | `key.push_to_talk`, `key.mute_microphone`, `key.voice_chat` | Según Simple Voice Chat | Hablar, silenciar micro y menú de voz. |
-| **Pokémon (si está)** | `key.cobblemon.*` (`throwpartypokemon`, `upshiftparty`, `downshiftparty`), `key.pixelmon.*` (`send_out`, `next_pokemon`, `prev_pokemon`) | Según Cobblemon / Pixelmon | Sacar Pokémon y rotar equipo. |
-
----
-
-### 3. Cómo funciona el mod internamente (resumen rápido)
-
-* **Sin chocar con otros mods de FPS/RAM:** No reescribe lo que ya hacen `Sodium`, `Lithium`, `FerriteCore`, `ModernFix` o `AllTheLeaks`. Actúa como capa coordinadora y cubre lo que falta (puente DH+Chunky, ahorro de mobs lejanos seguro para granjas/mods, limpieza de controles, presets y zoom).
-* **Singleplayer y Servidor:**
-  * En **servidor dedicado**, instala `optimizacion-server` + mods compartidos.
-  * En **cliente**, instala `optimizacion-cliente` + mods de cliente/compartidos; si juegas **en solitario** sin `optimizacion-server`, `optimizacion-cliente` activa `/opt` y el puente Chunky+DH automáticamente.
-  * Si tienes **ambos `.jar`** en `mods/` jugando solo, no se duplican ni chocan.
-
----
-
-## Compatibilidad con mods grandes (Pixelmon, Cobblemon, Dimensiones, Chat de Voz)
-
-Tanto `optimizacion-server` como `optimizacion-cliente` están diseñados para **no interferir con mods de contenido**:
-- El ahorro de ticks de servidor solo afecta a mobs genéricos de Vanilla (`minecraft:*`); **nunca** toca entidades de `Pixelmon`, `Cobblemon`, jefes o NPCs de mods de dimensiones.
-- El limpiador de Controles conserva automáticamente teclas clave si instalas **Simple Voice Chat** (`hablar` / `silenciar`) o **Pixelmon/Cobblemon** (`sacar/cambiar Pokémon`), además de poder restaurar o ver todo con un clic en Controles.
-
-### Qué mods externos vigilar si metes Pixelmon o Dimensiones
-Si añades mods muy pesados de criaturas o dimensiones nuevas, los que suelen ser más sensibles (para quitar o ajustar primero si algo falla) son:
-1. **`zfastnoise`** — Si un mod de dimensiones usa generadores propios y da terreno raro o error al entrar, quita `zfastnoise`.
-2. **`Lithium`** — Con Pixelmon/Cobblemon muy complejos, en algunos casos hay que desactivar su mixin de tracking/IA o quitarlo si aparece un crash de entidades.
-3. **`ModernFix` + `Distant Horizons`** — En modpacks pesados, si el mundo se queda congelado cargando al ~51%, prueba quitar `ModernFix` o ajustar sus hilos.
-4. **`EntityCulling`** — Si algún Pokémon/criatura grande parpadea o desaparece tras la hierba, añádelo a excepciones en la config de `EntityCulling` o quítalo.
-5. **`Iris` (`1.8.14-beta.1`)** — Si el launcher da error de versión o un shader falla con dimensiones oscuras, usa versión estable o quita `Iris` si no necesitas shaders.
-
----
-
-## Compilación desde el código fuente
-
-Requiere **JDK 21** y **Gradle** (con conexión a internet la primera vez para descargar NeoForge `21.1.262`):
-
-```bash
-git clone <URL_DE_TU_REPO>
-cd neoforge-optimizacion
-./gradlew build
-```
-
-Los `.jar` generados aparecerán en:
-* `optimizacion-server/build/libs/`
-* `optimizacion-cliente/build/libs/`
+1. Usa **Minecraft 1.21.1** con **NeoForge 21.1.262 o superior**.
+2. Mete en la carpeta `mods/`:
+   * **Jugadores / Un jugador:** solo `optimizacion-cliente-1.0.0.jar`.
+   * **Servidor dedicado:** solo `optimizacion-server-1.0.0.jar`.
+3. Asigna **entre 4 GB y 6 GB de RAM** (o más solo si juegas un modpack gigante).
+4. Entra al mundo y, si quieres ajustar la vista lejana a tu PC en 2 segundos, escribe `/optc dh bajo`, `/optc dh medio` o `/optc dh alto`.

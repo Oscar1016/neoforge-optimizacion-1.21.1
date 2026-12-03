@@ -6,6 +6,18 @@ base {
     archivesName = 'optimizacion-cliente'
 }
 
+sourceSets {
+    locator {
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+
+configurations {
+    bundledMods {
+        transitive = false
+    }
+}
+
 neoForge {
     version = project.neo_version
 
@@ -27,6 +39,27 @@ neoForge {
     }
 }
 
+dependencies {
+    // Mods de rendimiento empaquetados y cargados dinamicamente solo si no existen ya en mods/.
+    // Se excluye zfastnoise para evitar conflictos con mods de dimensiones personalizadas.
+    bundledMods('maven.modrinth:sodium:sDssEy9Z')
+    bundledMods('maven.modrinth:iris:KduFYu4t')
+    bundledMods('maven.modrinth:immediatelyfast:EJzmEPZV')
+    bundledMods('maven.modrinth:dynamic-fps:T238FZpQ')
+    bundledMods('maven.modrinth:borderless-window:fAp1G5Ro')
+    bundledMods('maven.modrinth:entityculling:8uamSG2K')
+    bundledMods('maven.modrinth:badoptimizations:vMfAKInY')
+
+    bundledMods('maven.modrinth:distanthorizons:9w34y8ai')
+    bundledMods('maven.modrinth:chunky:LuFhm4eU')
+    bundledMods('maven.modrinth:lithium:DDUrRVCA')
+    bundledMods('maven.modrinth:ferrite-core:x7kQWVju')
+    bundledMods('maven.modrinth:modernfix:bxqTIGhS')
+    bundledMods('curse.maven:alltheleaks-1091339:9498307')
+    bundledMods('maven.modrinth:clumps:jo7lDoK4')
+    bundledMods('maven.modrinth:packet-fixer:2C41Q8WX')
+}
+
 def resourceTargets = ['META-INF/neoforge.mods.toml']
 def replaceProperties = [
         minecraft_version_range: project.minecraft_version_range,
@@ -43,3 +76,119 @@ processResources {
         expand replaceProperties
     }
 }
+
+def preparedBundledDir = layout.buildDirectory.dir('generated/bundledMods')
+
+def prepareBundledMods = tasks.register('prepareBundledMods') {
+    dependsOn configurations.bundledMods
+    outputs.dir(preparedBundledDir)
+    doLast {
+        def outDir = preparedBundledDir.get().asFile
+        outDir.deleteDir()
+        outDir.mkdirs()
+
+        def nameMap = [
+                'sodium'           : 'sodium.jar',
+                'iris'             : 'iris.jar',
+                'immediatelyfast'  : 'immediatelyfast.jar',
+                'dynamic-fps'      : 'dynamic_fps.jar',
+                'borderless-window': 'borderlesswindow.jar',
+                'entityculling'    : 'entityculling.jar',
+                'badoptimizations' : 'badoptimizations.jar',
+                'distanthorizons'  : 'distanthorizons.jar',
+                'chunky'           : 'chunky.jar',
+                'lithium'          : 'lithium.jar',
+                'ferrite-core'     : 'ferritecore.jar',
+                'modernfix'        : 'modernfix.jar',
+                'alltheleaks'      : 'alltheleaks.jar',
+                'clumps'           : 'clumps.jar',
+                'packet-fixer'     : 'packetfixer.jar'
+        ]
+
+        configurations.bundledMods.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+            def key = artifact.moduleVersion.id.name
+            def targetName = nameMap.find { prefix, val -> key.startsWith(prefix) }?.value ?: (key + '.jar')
+            def destFile = new File(outDir, targetName)
+
+            if (targetName == 'sodium.jar') {
+                // Fusiona el wrapper de Sodium 0.8 con su *-mod.jar interno en un unico mod jar limpio.
+                def outerZf = new java.util.zip.ZipFile(artifact.file)
+                try {
+                    def innerEntry = outerZf.entries().toList().find {
+                        it.name.startsWith('META-INF/jarjar/') && it.name.endsWith('-mod.jar')
+                    }
+                    def tmpInner = File.createTempFile('sodium-inner', '.jar')
+                    tmpInner.bytes = outerZf.getInputStream(innerEntry).bytes
+                    def innerZf = new java.util.zip.ZipFile(tmpInner)
+                    def zos = new java.util.zip.ZipOutputStream(new FileOutputStream(destFile))
+                    def written = new HashSet<String>()
+                    try {
+                        innerZf.entries().toList().each { e ->
+                            if (!e.directory) {
+                                zos.putNextEntry(new java.util.zip.ZipEntry(e.name))
+                                zos.write(innerZf.getInputStream(e).bytes)
+                                zos.closeEntry()
+                                written.add(e.name)
+                            }
+                        }
+                        outerZf.entries().toList().each { e ->
+                            def n = e.name
+                            if (e.directory || n == innerEntry.name || n == 'META-INF/MANIFEST.MF'
+                                    || n.startsWith('META-INF/services/net.neoforged.neoforgespi')) {
+                                return
+                            }
+                            if (n == 'META-INF/jarjar/metadata.json') {
+                                def jsonText = new String(outerZf.getInputStream(e).bytes, 'UTF-8')
+                                def parsed = new groovy.json.JsonSlurper().parseText(jsonText)
+                                parsed.jars = parsed.jars.findAll { j -> j.path != innerEntry.name }
+                                zos.putNextEntry(new java.util.zip.ZipEntry(n))
+                                zos.write(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(parsed)).getBytes('UTF-8'))
+                                zos.closeEntry()
+                                written.add(n)
+                            } else if (!written.contains(n)) {
+                                zos.putNextEntry(new java.util.zip.ZipEntry(n))
+                                zos.write(outerZf.getInputStream(e).bytes)
+                                zos.closeEntry()
+                                written.add(n)
+                            }
+                        }
+                    } finally {
+                        zos.close()
+                        innerZf.close()
+                        tmpInner.delete()
+                    }
+                } finally {
+                    outerZf.close()
+                }
+            } else {
+                destFile.bytes = artifact.file.bytes
+            }
+        }
+    }
+}
+
+jar {
+    archiveClassifier = 'mod'
+}
+
+def bundleJar = tasks.register('bundleJar', Jar) {
+    dependsOn jar, classes, locatorClasses, prepareBundledMods
+    archiveBaseName = 'optimizacion-cliente'
+    archiveClassifier = ''
+    from(sourceSets.locator.output)
+    from(jar.archiveFile) {
+        into('META-INF/bundled')
+        rename { '00-optimizacion-cliente-mod.jar' }
+    }
+    from(preparedBundledDir) {
+        into('META-INF/bundled')
+    }
+    manifest {
+        attributes(
+                'FMLModType': 'LIBRARY',
+                'Automatic-Module-Name': 'optimizacion_cliente_locator'
+        )
+    }
+}
+
+assemble.dependsOn(bundleJar)

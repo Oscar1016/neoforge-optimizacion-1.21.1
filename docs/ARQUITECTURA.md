@@ -1,44 +1,49 @@
-# Arquitectura técnica del proyecto
+# Cómo funciona el proyecto por dentro (Visión general)
 
-Este documento explica las decisiones técnicas tomadas para garantizar compatibilidad total con otros mods de **NeoForge 1.21.1** (JPMS, Mixins de terceros y cargas parciales).
-
----
-
-## 1. Separación en 2 paquetes independientes (Sin split-package)
-
-En NeoForge 1.21.1 el cargador usa módulos Java (JPMS / `SecureJarHandler`). Si dos `.jar` distintos comparten clases en el mismo paquete Java, el juego falla al arrancar por *split package*.
-
-Por ello:
-* `optimizacion-server` vive íntegramente en `com.optimizacion.server.*`.
-* `optimizacion-cliente` vive íntegramente en `com.optimizacion.cliente.*`.
-
-Gracias a esto:
-* En **servidor dedicado** basta con `optimizacion-server`.
-* En **cliente** basta con `optimizacion-cliente` (tanto para conectarse a un servidor como para jugar **Singleplayer**).
-* Si un usuario coloca **ambos** `.jar` en `mods/` al jugar en solitario, `optimizacion-cliente` comprueba `ModList.get().isLoaded("optimizacion_server")` y cede el registro de `/opt` a `optimizacion-server` sin duplicar comandos ni provocar colisiones.
+Este documento resume la arquitectura del paquete para entender por qué es seguro instalar un solo archivo, cómo evita incompatibilidades y cómo coordina los mods que incluye.
 
 ---
 
-## 2. Integración por reflexión suave (Cero dependencias obligatorias)
+## 1. Dos módulos independientes según dónde se usen
 
-Ni `optimizacion-server` ni `optimizacion-cliente` enlazan en tiempo de compilación con `Chunky` ni `DistantHorizons`, ni aplican Mixins invasivos sobre `Sodium`, `Lithium`, `FerriteCore` o `ModernFix`:
+El proyecto está separado en dos módulos limpios que no comparten paquetes entre sí para evitar errores de carga en NeoForge:
 
-* **Chunky (`Chunky-NeoForge-1.4.23`):** acceso mediante `org.popcraft.chunky.ChunkyProvider.get().getApi()` y los records `GenerationProgressEvent` / `GenerationCompleteEvent`. Los nombres de dimensión usan el formato `ResourceLocation` de NeoForge (`minecraft:overworld`, etc.).
-* **Distant Horizons (`3.3.3`):** acceso mediante `com.seibel.distanthorizons.api.DhApi$Delayed.configs` para leer/escribir `worldGenerator().enableDistantWorldGeneration()`, `graphics()`, `multiThreading()` y `debugging().debugKeybindings()`.
-* **Ventaja:** si quitas Chunky, Distant Horizons o Dynamic FPS, ambos mods siguen arrancando sin `NoClassDefFoundError`.
-* **Parche de arranque DH 3.3.3 + Chunky 1.4.23 (`DhChunkyStartupMixin`):** `AbstractChunkyAccessor.tryRunFirstTimeSetup()` en DH se dispara en el primer `ChunkEvent.Load` durante `createLevels()`, antes de que `ChunkyNeoForge` registre `ChunkyProvider` en `ServerStartingEvent`. Un `@Mixin` `@Pseudo` (habilitado mediante `IMixinConfigPlugin` únicamente si ambos mods están presentes, y desactivado en cliente si `optimizacion_server` ya está cargado) cancela el primer intento mientras `ChunkyProvider.get()` no esté listo, permitiendo que se enlace limpiamente en el siguiente chunk tras arrancar Chunky.
+* **`optimizacion-cliente`:** Pensado para el jugador. Carga toda la parte gráfica (FPS, shaders, ocultación detrás de paredes, pantalla sin bordes, ahorro al minimizar), la mejora de memoria/red/física y las utilidades de cliente (perfiles rápidos de Distant Horizons, zoom `Z`, menú de controles limpio y soporte local de `/opt` cuando juegas en Un jugador).
+* **`optimizacion-server`:** Pensado para servidores dedicados. Carga únicamente optimizaciones de lógica, RAM, red, XP y pregeneración, coordinando Chunky ↔ Distant Horizons, vigilando la carga del servidor (`MSPT`) y protegiendo entidades/granjas.
 
----
-
-## 3. Control de MSPT y optimizaciones no destructivas
-
-* **Medición directa de MSPT:** mediante `ServerTickEvent.Pre` y `ServerTickEvent.Post` con media móvil exponencial (`System.nanoTime()`), independiente de cambios menores de mappings en `MinecraftServer`. Si el servidor supera `umbralMsptPausa` (`45 ms`), pausa Chunky y lo reanuda automáticamente al bajar de `umbralMsptReanudar` (`32 ms`).
-* **Ahorro en mobs lejanos (`DistantEntityOptimizer`):** cancela ticks redundantes en `EntityTickEvent.Pre` únicamente para `Mob` genéricos alejados de jugadores, protegiendo explícitamente jugadores, aldeanos (`AbstractVillager`), mascotas domesticadas (`TamableAnimal`), jefes (`EnderDragon`, `WitherBoss`), vehículos y entidades con nombre o persistencia.
-* **Respaldo de FPS en segundo plano (`ClientPerformanceManager`):** solo actúa si `ModList.get().isLoaded("dynamic_fps")` es `false`.
+Si alguien coloca por error `optimizacion-cliente` en un servidor dedicado, su cargador detecta el entorno de servidor, ignora todos los mods gráficos de cliente y carga únicamente la base compatible con servidor. Y si alguien tiene ambos `.jar` en Un jugador, `optimizacion-cliente` cede el control de `/opt` a `optimizacion-server` sin duplicar comandos.
 
 ---
 
-## 4. Limpieza de controles sin Mixins invasivos
+## 2. Cargador inteligente sin duplicados
 
-* `KeybindSimplifier` actúa sobre `Minecraft.getInstance().options.keyMappings` tras `FMLLoadCompleteEvent` (una sola vez mediante `limpiezaInicialAplicada` en config, o bajo demanda con `/optc controles limpiar`).
-* `ControlsScreenCleaner` usa `ScreenEvent.Init.Post` sobre `KeyBindsScreen` para localizar `KeyBindsList` y filtrar entradas ocultando teclas sin asignar, guardando una copia por pantalla en un `WeakHashMap` para restaurar la vista al instante al pulsar el botón del menú.
+Ambos archivos empaquetan dentro sus mods de optimización en lugar de obligarte a tener decenas de archivos sueltos en `mods/`.
+
+Antes de cargar cada mod interno, el cargador revisa qué hay ya en tu perfil:
+1. **Si ya tienes ese mod instalado manualmente** en `mods/`, omite la copia integrada y deja funcionar la tuya.
+2. **Si instalaste un sustituto incompatible** (por ejemplo `Embeddium` en lugar de `Sodium`, u `Oculus` en lugar de `Iris`), omite la parte que chocaría y mantiene funcionando el resto de optimizaciones.
+3. **Respeto a dependencias mínimas:** Si otro mod de tu modpack pide una librería concreta o versión distinta, se evita cargar piezas que puedan generar conflicto.
+
+---
+
+## 3. Puente seguro Chunky ↔ Distant Horizons
+
+Usar `Chunky` junto con `Distant Horizons` suele dar dos problemas típicos: errores al iniciar el mundo por orden de carga y saturación o huecos en el horizonte cuando ambos generan terreno a la vez.
+
+El mod lo resuelve en tres pasos:
+* **Arranque ordenado:** Retrasa el enlace entre Distant Horizons y Chunky justo hasta que Chunky termina de inicializar al abrir el mundo.
+* **Pausa y reanudación automática:** Tanto si lanzas `/opt pregen` como si usas el comando nativo `/chunky start`, el puente detecta la tarea activa, pausa la generación distante de Distant Horizons mientras Chunky trabaja y la restaura al acabar o cancelar.
+* **Protección por rendimiento (`MSPT`):** Si durante una pregeneración el servidor supera el umbral seguro de tiempo por tick, Chunky se pausa unos segundos y se reanuda solo cuando el servidor vuelve a ir fluido.
+
+---
+
+## 4. Ahorro seguro de servidor y protección de granjas
+
+El optimizador de entidades lejanas actúa únicamente en el servidor sobre mobs comunes de Minecraft vanilla inactivos lejos de todos los jugadores (más de 64 bloques por defecto). Nunca toca bloques técnicos (redstone, tolvas, pistones, hornos, spawners), ítems, orbes de XP, vagonetas, botes, mobs recién aparecidos ni entidades activas en granjas (cayendo, en corrientes de agua/burbujas, en lava/fuego, usando portales, en cría/crecimiento, recibiendo daño, con objetivo, aldeanos, golems, abejas, raids, shulkers, jefes o cualquier criatura de otros mods).
+
+---
+
+## 5. Controles, Zoom y ahorro en segundo plano sin romper otros mods
+
+* **Limpieza no invasiva:** No reescribe menús con parches agresivos. Si instalas un mod dedicado para buscar teclas (como `Controlling`) o un mod de zoom propio (como `Zoomify` o `Ok Zoomer`), el módulo correspondiente se desactiva solo y cede el control.
+* **Segundo plano:** Si `Dynamic FPS` está presente, gestiona el ahorro de frames cuando minimizas; si falta, el mod aplica su propio límite seguro sin sobrescribir permanentemente tus opciones de vídeo.

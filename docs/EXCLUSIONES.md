@@ -1,60 +1,39 @@
-# Listas de exclusión y prevención de conflictos
+# Compatibilidad, exclusiones y protección de granjas
 
-Ambos mods (`optimizacion-server` y `optimizacion-cliente`) incluyen **listas de exclusión automáticas y editables** basadas en los conflictos más comunes de Minecraft **NeoForge 1.21.1** con mods de contenido, granjas y utilidades de interfaz.
-
----
-
-## 1. Exclusiones de Servidor (`optimizacion_server-server.toml`)
-
-### A. Mods gestores de ticks excluidos (`modsGestoresTicksExcluidos`)
-Si detecta cualquiera de estos mods, nuestro ahorro de ticks en mobs lejanos se **apaga automáticamente** para no duplicar ni romper su lógica:
-* `servercore`
-* `performant`
-* `immersive_optimization`
-* `cobblemonoptimizer`
-* `adaptive_performance_tweaks`
-* `adaptive_performance_tweaks_spawn`
-
-### B. Mobs y namespaces protegidos (`soloMobsVanilla`, `modsEntidadesExcluidos`, `entidadesExcluidas`)
-* **Por defecto (`soloMobsVanilla = true`):** Solo optimiza mobs genéricos del namespace `minecraft:`. Quedan protegidos automáticamente todos los mods externos, incluyendo:
-  * `pixelmon`, `cobblemon`
-  * `minecolonies`, `create`
-  * `twilightforest`, `aether`, `blue_skies`
-  * `alexsmobs`, `alexscaves`, `iceandfire`, `cataclysm`, `mowziesmobs`, `born_in_chaos_v1`, `bosses_of_mass_destruction`
-  * `ars_nouveau`, `guardvillagers`, `easy_villagers`, `touhou_little_maid`
-* **Entidades Vanilla excluidas por romper granjas o mecánicas si pierden ticks:**
-  * `minecraft:villager`, `minecraft:wandering_trader`, `minecraft:zombie_villager` *(granjas de hierro, aldeas y trading halls)*
-  * `minecraft:iron_golem`, `minecraft:snow_golem` *(defensa y granjas)*
-  * `minecraft:bee` *(colmenas y polinización)*
-  * `minecraft:allay` *(recolección en granjas)*
-  * `minecraft:warden`, `minecraft:elder_guardian`, `minecraft:ravager`, `minecraft:evoker`, `minecraft:vindicator` *(jefes y raids)*
-  * `minecraft:axolotl`, `minecraft:dolphin`, `minecraft:sniffer`, `minecraft:camel`, `minecraft:trader_llama`
-  * Además, cualquier mob montado o dentro de un bote/vagoneta (`isPassenger` / `isVehicle`), con nombre (`etiqueta`), domesticado (`TamableAnimal`) o persistente queda protegido automáticamente (por ejemplo, zombis en granjas de hierro).
+Este proyecto está pensado para ser **plug and play** incluso si lo mezclas con decenas o cientos de mods externos (`Cobblemon`, `Pixelmon`, `Create`, mods de dimensiones, magia o tecnología) y con todo tipo de granjas vanilla o técnicas.
 
 ---
 
-## 2. Exclusiones de Cliente (`optimizacion_cliente-client.toml`)
+## 1. Auto-detección de mods repetidos o alternativos
 
-### A. Mods excluidos del filtro visual de Controles (`modsExcluidosMenuControles`)
-Estos mods modifican o reescriben la pantalla `KeyBindsScreen`. Si detecta alguno, `ControlsScreenCleaner` se desactiva automáticamente para no solapar botones ni romper su buscador:
-* `controlling` *(Controlling + Searchables)*
-* `amecs`, `amecsapi` *(Amecs)*
-* `keybind_search`, `keybindfinder` *(Keybind Search / Finder)*
-* `keyset` *(Keyset)*
+Al arrancar, el paquete comprueba tu carpeta `mods/` y aplica estas reglas automáticas:
+* **Mod repetido en `mods/`:** Si añades manualmente una versión distinta de cualquier mod incluido (`Sodium`, `Iris`, `Distant Horizons`, `Chunky`, `Lithium`, `FerriteCore`, `ModernFix`, etc.), se omite la versión integrada y se usa la tuya.
+* **Alternativas gráficas (`Embeddium` / `Oculus`):** Si usas `Embeddium`, `Rubidium` u `Oculus`, el mod omite automáticamente `Sodium` e `Iris` para que no haya crash al iniciar.
+* **Paquete de cliente puesto en servidor:** Si metes `optimizacion-cliente` en un servidor dedicado, omite los mods visuales de cliente y mantiene solo la parte segura para servidor.
+* **`zfastnoise` excluido de serie:** Se dejó fuera del paquete todo-en-uno porque suele alterar o romper la generación de dimensiones personalizadas en otros mods.
 
-### B. Mods excluidos de FPS en segundo plano (`modsExcluidosFpsSegundoPlano`)
-Si cualquiera de estos mods está instalado, nuestro límite de FPS cuando minimizas la ventana se desactiva automáticamente:
-* `dynamic_fps`
-* `fpsreducer`
+---
 
-### C. Mods excluidos de Zoom (`modsZoomExcluidos`)
-Si instalas cualquiera de estos mods dedicados de zoom, nuestro zoom integrado (`Z`) se desactiva automáticamente para no duplicar zoom ni chocar con teclas:
-* `ok_zoomer`
-* `zoomify`
-* `wi_zoom`
-* `justzoom`
-* `logical_zoom`
+## 2. Protección automática de granjas y mods en servidor
 
-### D. Teclas protegidas (`teclasEsenciales` y `prefijosTeclasProtegidas`)
-* Conserva automáticamente la tecla de **Zoom** (`key.optimizacion_cliente.zoom`), los controles básicos de Vanilla, las teclas de shaders de **Iris**, **Simple Voice Chat** (`key.push_to_talk`, `key.mute_microphone`, `key.voice_chat`) y **Pixelmon/Cobblemon** (`throwpartypokemon`, `send_out`, cambiar Pokémon).
-* Si en el futuro instalas un mod del que quieras conservar **todas** sus teclas intactas (por ejemplo un minimapa), basta con añadir su prefijo (ej. `"key.xaero"`) en `prefijosTeclasProtegidas` dentro del archivo `config/optimizacion_cliente-client.toml`.
+Toda la configuración de servidor puede ajustarse si lo necesitas en `config/optimizacion_server-server.toml`:
+
+### A. Granjas y mecánicas protegidas
+* **Sin cambios en redstone ni bloques:** Tolvas, observadores, pistones, dispensadores, spawners, hornos, cultivos y vagonetas funcionan exactamente igual que en vanilla.
+* **Mobs y granjas activas:** Los mobs a menos de **64 bloques** de cualquier jugador corren al 100% sin recortes. Además, incluso a mayor distancia, nunca se reducen ticks a:
+  * Aldeanos, vendedores ambulantes, aldeanos zombi, golems de hierro/nieve, abejas, allays, shulkers, ranas, armadillos, tortugas, ajolotes, delfines, camellos, sniffers y jefes (`Dragón`, `Wither`, `Warden`, `Elder Guardian`).
+  * Mobs de raids, animales criando o bebés creciendo, mascotas domesticadas, mobs con etiqueta/nombre o persistentes, mobs montados o en vehículos (`botes`, `vagonetas`), mobs recién aparecidos, en fuego/lava, recibiendo daño, fijando objetivo, **cayendo en el aire**, **en corrientes de agua/columnas de burbujas** o **entrando en portales**.
+* **Granjas de XP (`Clumps`):** Agrupa orbes de experiencia cercanos para evitar bajones de FPS y lag en servidor sin perder experiencia.
+
+### B. Protección automática de mods de contenido y otros optimizadores
+* **Solo mobs vanilla por defecto:** Por defecto cualquier criatura o NPC añadido por otros mods (`Cobblemon`, `Pixelmon`, `Create`, `MineColonies`, `Twilight Forest`, `Aether`, `Alex's Mobs`, `Alex's Caves`, `Cataclysm`, `Ars Nouveau`, etc.) queda intacto automáticamente.
+* **Otros gestores de rendimiento:** Si ya usas otro mod que regula ticks de entidades (`ServerCore`, `Performant`, `Immersive Optimization`, `Cobblemon Optimizer`, `Adaptive Performance Tweaks`), nuestro optimizador de mobs lejanos se apaga automáticamente.
+
+---
+
+## 3. Exclusiones automáticas en cliente (`config/optimizacion_cliente-client.toml`)
+
+* **Controles y buscadores de teclas:** Si instalas `Controlling`, `Amecs`, `Keybind Search`, `Keybind Finder` o `Keyset`, el filtro visual del menú de Controles se apaga solo para no interferir con sus botones o buscadores.
+* **Teclas de tus mods:** La limpieza inicial solo limpia teclas de depuración y colisiones reales; no borra controles de mods como `Cobblemon`, `Pixelmon`, `Create`, `JEI/EMI/REI`, mapas, mochilas, `Simple Voice Chat` o `Iris`. Si quieres proteger un prefijo extra al usar la limpieza agresiva, añádelo en `prefijosTeclasProtegidas`.
+* **Zoom:** Si instalas `Ok Zoomer`, `Zoomify`, `WI Zoom`, `Just Zoom` o `Logical Zoom`, el zoom integrado (`Z`) se desactiva automáticamente.
+* **Segundo plano:** Si mantienes `Dynamic FPS` o añades `FPS Reducer`, ellos controlan la limitación de FPS al minimizar la ventana.

@@ -6,6 +6,18 @@ base {
     archivesName = 'optimizacion-server'
 }
 
+sourceSets {
+    locator {
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+
+configurations {
+    bundledMods {
+        transitive = false
+    }
+}
+
 neoForge {
     version = project.neo_version
 
@@ -28,6 +40,19 @@ neoForge {
     }
 }
 
+dependencies {
+    // Mods compartidos seguros para servidor, cargados dinamicamente solo si no existen ya en mods/.
+    // Se excluye zfastnoise porque rompe generadores de dimensiones personalizadas.
+    bundledMods('maven.modrinth:distanthorizons:9w34y8ai')
+    bundledMods('maven.modrinth:chunky:LuFhm4eU')
+    bundledMods('maven.modrinth:lithium:DDUrRVCA')
+    bundledMods('maven.modrinth:ferrite-core:x7kQWVju')
+    bundledMods('maven.modrinth:modernfix:bxqTIGhS')
+    bundledMods('curse.maven:alltheleaks-1091339:9498307')
+    bundledMods('maven.modrinth:clumps:jo7lDoK4')
+    bundledMods('maven.modrinth:packet-fixer:2C41Q8WX')
+}
+
 def resourceTargets = ['META-INF/neoforge.mods.toml']
 def replaceProperties = [
         minecraft_version_range: project.minecraft_version_range,
@@ -44,6 +69,61 @@ processResources {
         expand replaceProperties
     }
 }
+
+def preparedBundledDir = layout.buildDirectory.dir('generated/bundledMods')
+
+def prepareBundledMods = tasks.register('prepareBundledMods') {
+    dependsOn configurations.bundledMods
+    outputs.dir(preparedBundledDir)
+    doLast {
+        def outDir = preparedBundledDir.get().asFile
+        outDir.deleteDir()
+        outDir.mkdirs()
+
+        def nameMap = [
+                'distanthorizons': 'distanthorizons.jar',
+                'chunky'         : 'chunky.jar',
+                'lithium'        : 'lithium.jar',
+                'ferrite-core'   : 'ferritecore.jar',
+                'modernfix'      : 'modernfix.jar',
+                'alltheleaks'    : 'alltheleaks.jar',
+                'clumps'         : 'clumps.jar',
+                'packet-fixer'   : 'packetfixer.jar'
+        ]
+
+        configurations.bundledMods.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+            def key = artifact.moduleVersion.id.name
+            def targetName = nameMap.find { prefix, val -> key.startsWith(prefix) }?.value ?: (key + '.jar')
+            new File(outDir, targetName).bytes = artifact.file.bytes
+        }
+    }
+}
+
+jar {
+    archiveClassifier = 'mod'
+}
+
+def bundleJar = tasks.register('bundleJar', Jar) {
+    dependsOn jar, classes, locatorClasses, prepareBundledMods
+    archiveBaseName = 'optimizacion-server'
+    archiveClassifier = ''
+    from(sourceSets.locator.output)
+    from(jar.archiveFile) {
+        into('META-INF/bundled')
+        rename { '00-optimizacion-server-mod.jar' }
+    }
+    from(preparedBundledDir) {
+        into('META-INF/bundled')
+    }
+    manifest {
+        attributes(
+                'FMLModType': 'LIBRARY',
+                'Automatic-Module-Name': 'optimizacion_server_locator'
+        )
+    }
+}
+
+assemble.dependsOn(bundleJar)
 
 tasks.withType(JavaExec).configureEach {
     standardInput = System.in

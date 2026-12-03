@@ -11,6 +11,7 @@ public final class ClientOptConfig {
     public static final ModConfigSpec SPEC;
 
     public static final ModConfigSpec.BooleanValue AUTO_CLEAN_CONTROLS;
+    public static final ModConfigSpec.BooleanValue CLEAN_ONLY_DEBUG_AND_CONFLICTS;
     public static final ModConfigSpec.BooleanValue CONTROLS_CLEAN_ALREADY_APPLIED;
     public static final ModConfigSpec.BooleanValue HIDE_UNBOUND_CONTROLS_IN_UI;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> ESSENTIAL_KEYS;
@@ -46,6 +47,37 @@ public final class ClientOptConfig {
     public static final List<String> DEFAULT_UNFOCUSED_FPS_EXCLUDED_MODS = List.of(
             "dynamic_fps",
             "fpsreducer"
+    );
+
+    public static final List<String> DEFAULT_PROTECTED_KEY_PREFIXES = List.of(
+            "key.cobblemon",
+            "key.pixelmon",
+            "iris.keybind",
+            "key.voice_chat",
+            "key.push_to_talk",
+            "key.mute_microphone",
+            "key.xaero",
+            "xaero_",
+            "key.journeymap",
+            "key.jei",
+            "jei.",
+            "key.emi",
+            "key.rei",
+            "key.waystones",
+            "key.create",
+            "create.",
+            "key.jade",
+            "jade.",
+            "key.curios",
+            "key.ftb",
+            "key.sophisticatedbackpacks",
+            "key.carry",
+            "key.sit",
+            "key.ok_zoomer",
+            "key.zoomify",
+            "key.wi_zoom",
+            "key.justzoom",
+            "key.logical_zoom"
     );
 
     public static final List<String> DEFAULT_ESSENTIAL_KEYS = List.of(
@@ -96,8 +128,11 @@ public final class ClientOptConfig {
 
         builder.push("controles_simplificados");
         AUTO_CLEAN_CONTROLS = builder
-                .comment("Limpia automaticamente teclas secundarias y conflictos la primera vez que arranca el mod.")
+                .comment("Limpia automaticamente teclas de debug y conflictos la primera vez que arranca el mod.")
                 .define("limpiarControlesAlIniciar", true);
+        CLEAN_ONLY_DEBUG_AND_CONFLICTS = builder
+                .comment("Si es true, al iniciar solo desasigna teclas debug/ruido y conflictos sin borrar teclas de mods de gameplay (Cobblemon, Create, mapas, etc.).")
+                .define("soloLimpiarTeclasDebugYConflictos", true);
         CONTROLS_CLEAN_ALREADY_APPLIED = builder
                 .comment("Marca interna para no sobrescribir tus cambios manuales tras la primera limpieza.")
                 .define("limpiezaInicialAplicada", false);
@@ -108,8 +143,8 @@ public final class ClientOptConfig {
                 .comment("Lista blanca de identificadores de teclas (KeyMapping.getName) que se conservan asignadas.")
                 .defineListAllowEmpty("teclasEsenciales", DEFAULT_ESSENTIAL_KEYS, () -> "", obj -> obj instanceof String);
         PROTECTED_KEY_PREFIXES = builder
-                .comment("Prefijos de teclas (ej. 'key.xaero') que nunca se desasignan si quieres conservar todas las teclas de un mod concreto.")
-                .defineListAllowEmpty("prefijosTeclasProtegidas", List.of(), () -> "", obj -> obj instanceof String);
+                .comment("Prefijos de teclas que nunca se desasignan para no romper mods de gameplay (Cobblemon, Pixelmon, mapas, JEI, etc.).")
+                .defineListAllowEmpty("prefijosTeclasProtegidas", DEFAULT_PROTECTED_KEY_PREFIXES, () -> "", obj -> obj instanceof String);
         CONTROLS_SCREEN_EXCLUDED_MODS = builder
                 .comment("Mods que modifican el menu de Controles; si hay alguno presente, nuestro filtro visual se desactiva para evitar choques.")
                 .defineListAllowEmpty("modsExcluidosMenuControles", DEFAULT_CONTROLS_EXCLUDED_MODS, () -> "", obj -> obj instanceof String);

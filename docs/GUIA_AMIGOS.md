@@ -1,29 +1,30 @@
-# Guía rápida para amigos (Instalar y jugar sin líos)
+# Guía rápida para jugadores y amigos (Instalar y jugar)
 
-Esta guía resume lo único que necesitas para jugar con este pack de optimización en **Minecraft 1.21.1** con **NeoForge**.
+Esta guía resume lo único que necesitas para empezar a jugar con el mod en **Minecraft 1.21.1 (NeoForge)** sin complicaciones.
 
 ---
 
-## 1. Qué necesitas instalar
+## 1. Cómo se instala (`Plug & Play`)
 
 1. Instala **NeoForge `21.1.262` o superior** para Minecraft **1.21.1**.
-2. Asigna **entre 4 GB y 6 GB de RAM** en tu launcher (no hace falta poner toda la RAM de tu PC; demasiada RAM provoca tirones al limpiar memoria).
-3. Copia en tu carpeta `mods/`:
-   * `optimizacion-cliente-1.0.0.jar`
-   * Todos los mods de cliente/compartidos de la carpeta del pack.
-   * **Nota si montas un servidor dedicado:** en el servidor solo pon `optimizacion-server-1.0.0.jar` y los mods marcados como *Servidor + Cliente* en el [README principal](../README.md). Nunca metas `Sodium`, `Iris`, `ImmediatelyFast`, `Dynamic FPS` o `Borderless` en un servidor dedicado.
+2. Asigna **entre 4 GB y 6 GB de RAM** en tu launcher (si metes muchos mods de contenido extra, puedes subir a 6–8 GB).
+3. Copia el archivo en tu carpeta `mods/`:
+   * **Para jugar (Un jugador o entrar a un servidor):** coloca **`optimizacion-cliente-1.0.0.jar`**.
+   * **Solo para el servidor dedicado:** coloca **`optimizacion-server-1.0.0.jar`**.
+
+No hace falta descargar aparte Sodium, Iris, Distant Horizons, Chunky, Lithium ni nada de eso: **ya vienen dentro del mismo archivo**. Y si tú ya tienes alguno de esos mods en `mods/` (o usas otros como `Embeddium`/`Oculus`), el mod los detecta al arrancar y omite su copia interna para no provocar errores ni crashes.
 
 ---
 
-## 2. Primer ajuste recomendado según tu PC
+## 2. Ajustar Distant Horizons a tu PC
 
-Nada más entrar a un mundo o al servidor, abre el chat (`T`) y elige un perfil para Distant Horizons:
+Nada más entrar a tu mundo o servidor, abre el chat (`T`) y elige el perfil que mejor encaje con tu ordenador:
 
-* **PC humilde / portátil sin gráfica dedicada:**
+* **PC modesto o portátil:**
   ```text
   /optc dh bajo
   ```
-* **PC normal / gama media:**
+* **PC normal / equilibrado:**
   ```text
   /optc dh medio
   ```
@@ -32,31 +33,32 @@ Nada más entrar a un mundo o al servidor, abre el chat (`T`) y elige un perfil 
   /optc dh alto
   ```
 
----
-
-## 3. Controles limpios y Zoom integrado (sin 200 teclas)
-
-* **Zoom integrado:** Mantén pulsada la tecla **`Z`** para hacer el zoom clásico de OptiFine (`4x` con cámara suave).
-* Al arrancar, **`optimizacion-cliente`** limpia las teclas de depuración que nadie usa y deja solo lo indispensable para jugar:
-  * **Zoom:** `Z` (estilo OptiFine)
-  * **Básico:** `WASD`, `Espacio` (saltar), `Shift` (agacharse), `Ctrl` (correr), `Clic Izq/Der/Central`, `E` (inventario), `Q` (soltar), `F` (otra mano), `1-9` (barra), `T` / `/` (chat y comandos), `Tab` (jugadores), `F5` (cámara), `F11` (pantalla completa), `F2` (captura).
-  * **Opcionales si están instalados:** Shaders (`Iris`), Hablar/Silenciar (`Simple Voice Chat`) y Sacar/Cambiar Pokémon (`Pixelmon`/`Cobblemon`).
-* Si entras a **Opciones → Controles → Asignación de teclas**, verás arriba a la derecha el botón **`Controles: Solo esenciales`**.
-* Si algún día instalas un mod extra (por ejemplo un mapa) y quieres ver todas sus teclas, pulsa ese botón para cambiar a **`Controles: Ver todos`**, asigna tu tecla y vuelve a ocultarlo.
-* Si prefieres volver a las teclas originales de todos los mods, escribe en el chat:
-  ```text
-  /optc controles restaurar
-  ```
+Si ves que te consume demasiados recursos mientras haces otra cosa, puedes pararlo con `/optc dh pausar` y volverlo a activar con `/optc dh reanudar`.
 
 ---
 
-## 4. Cómo pregenerar un mundo sin que se rompa Distant Horizons
+## 3. Controles cómodos y Zoom integrado
 
-Si estás en **Un jugador** (o tienes permisos de admin en el servidor) y quieres pregenerar chunks antes de explorar:
+* **Zoom (`Z`):** Mantén pulsada la tecla **`Z`** para acercar la vista estilo OptiFine (si añades otro mod de zoom dedicado, este se desactiva solo).
+* **Controles ordenados:** Al iniciar por primera vez se limpian únicamente las teclas de depuración que molestan o chocan, manteniendo intactos los controles de juego y los de mods como `Cobblemon`, `Create`, `JEI/EMI`, mapas o chat de voz.
+* En **Opciones → Controles → Asignación de teclas**, tienes arriba el botón **`Controles: Solo esenciales` / `Controles: Ver todos`** para ocultar o ver las teclas sin asignar.
+* Si en algún momento quieres volver a las teclas originales de fábrica, usa `/optc controles restaurar`.
+
+---
+
+## 4. Pregenerar el mundo sin romper nada
+
+Si quieres dejar cargado un radio alrededor de tu base para explorar luego sin tirones (en Un jugador o siendo operador del servidor), ejecuta:
 
 ```text
 /opt pregen 1500
 ```
 
-* Eso pregenerará un radio de `1500` bloques alrededor de tu posición usando Chunky, pausando automáticamente la generación conflictiva de Distant Horizons para que no aparezcan huecos raros en el horizonte.
-* Puedes consultar cómo va en cualquier momento con `/opt status`, pausarlo con `/opt pause` o cancelarlo con `/opt stop`.
+Esto genera los chunks reales con Chunky mientras pausa temporalmente Distant Horizons para que no se pisen ni aparezcan agujeros en el horizonte, y vuelve a encender Distant Horizons al acabar. Puedes revisar cómo va en todo momento con `/opt status`, pausarlo con `/opt pause` o detenerlo con `/opt stop`.
+
+---
+
+## 5. Resumen rápido de comandos
+
+* **En servidor / Un jugador:** `/opt pregen <radio>`, `/opt pause`, `/opt resume`, `/opt stop`, `/opt status`, `/opt limpiar`.
+* **En tu cliente:** `/optc dh <bajo|medio|alto|pausar|reanudar>`, `/optc controles <limpiar|restaurar|ocultar on|ocultar off|estado>`, `/optc estado`.

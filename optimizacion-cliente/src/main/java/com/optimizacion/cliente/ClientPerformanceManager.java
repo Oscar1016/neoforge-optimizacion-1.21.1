@@ -1,60 +1,48 @@
 package com.optimizacion.cliente;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+
+import java.util.List;
 
 /**
  * Optimizaciones adaptativas de cliente que solo actuan si no existe ya un mod dedicado.
+ * Usa RenderSystem.limitDisplayFPS sin modificar options.txt ni framerateLimit de usuario.
  */
 public final class ClientPerformanceManager {
-    private static Integer savedFramerateLimit = null;
-    private static Boolean conflictingFpsModChecked = null;
+    private static volatile List<? extends String> lastExcludedFpsList = null;
+    private static volatile boolean conflictingFpsModPresent = false;
 
     private ClientPerformanceManager() {
     }
 
-    public static void onClientTickPost(ClientTickEvent.Post event) {
-        if (!ClientOptConfig.ENABLE_UNFOCUSED_FPS_FALLBACK.get()) {
-            restoreFpsIfNeeded();
-            return;
-        }
-        // Si Dynamic FPS o FPS Reducer estan instalados, cedemos el control por completo para evitar conflictos.
-        if (hasConflictingFpsMod()) {
-            restoreFpsIfNeeded();
+    public static void onRenderFramePre(RenderFrameEvent.Pre event) {
+        if (!ClientOptConfig.ENABLE_UNFOCUSED_FPS_FALLBACK.get() || hasConflictingFpsMod()) {
             return;
         }
 
         Minecraft mc = Minecraft.getInstance();
         if (!mc.isWindowActive()) {
-            if (savedFramerateLimit == null) {
-                savedFramerateLimit = mc.options.framerateLimit().get();
-                int target = Math.min(savedFramerateLimit, ClientOptConfig.UNFOCUSED_FPS_LIMIT.get());
-                mc.options.framerateLimit().set(target);
-            }
-        } else {
-            restoreFpsIfNeeded();
+            int limit = Math.min(mc.options.framerateLimit().get(), ClientOptConfig.UNFOCUSED_FPS_LIMIT.get());
+            RenderSystem.limitDisplayFPS(limit);
         }
     }
 
     private static boolean hasConflictingFpsMod() {
-        if (conflictingFpsModChecked != null) {
-            return conflictingFpsModChecked;
-        }
-        for (String modId : ClientOptConfig.UNFOCUSED_FPS_EXCLUDED_MODS.get()) {
-            if (ModList.get().isLoaded(modId)) {
-                conflictingFpsModChecked = true;
-                return true;
+        List<? extends String> current = ClientOptConfig.UNFOCUSED_FPS_EXCLUDED_MODS.get();
+        if (current != lastExcludedFpsList) {
+            boolean found = false;
+            for (String modId : current) {
+                if (ModList.get().isLoaded(modId)) {
+                    found = true;
+                    break;
+                }
             }
+            conflictingFpsModPresent = found;
+            lastExcludedFpsList = current;
         }
-        conflictingFpsModChecked = false;
-        return false;
-    }
-
-    private static void restoreFpsIfNeeded() {
-        if (savedFramerateLimit != null) {
-            Minecraft.getInstance().options.framerateLimit().set(savedFramerateLimit);
-            savedFramerateLimit = null;
-        }
+        return conflictingFpsModPresent;
     }
 }

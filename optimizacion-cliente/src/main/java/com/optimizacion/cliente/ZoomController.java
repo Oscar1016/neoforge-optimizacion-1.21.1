@@ -7,6 +7,8 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
+import java.util.List;
+
 /**
  * Zoom estilo OptiFine (tecla Z por defecto, aumento 4x y camara suave mientras se mantiene pulsada).
  * Se desactiva automaticamente si el usuario instala otro mod dedicado de zoom.
@@ -19,8 +21,10 @@ public final class ZoomController {
             "key.categories.optimizacion_cliente"
     );
 
-    private static Boolean conflictingZoomModChecked = null;
+    private static volatile List<? extends String> lastZoomExcludedList = null;
+    private static volatile boolean conflictingZoomModPresent = false;
     private static boolean wasZooming = false;
+    private static boolean modifiedSmoothCamera = false;
     private static boolean previousSmoothCamera = false;
 
     private ZoomController() {
@@ -31,6 +35,9 @@ public final class ZoomController {
     }
 
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
+        if (!event.usedConfiguredFov()) {
+            return;
+        }
         if (!isZoomActiveAllowed()) {
             restoreSmoothCameraIfNeeded();
             return;
@@ -44,6 +51,7 @@ public final class ZoomController {
                 if (ClientOptConfig.ZOOM_SMOOTH_CAMERA.get()) {
                     previousSmoothCamera = mc.options.smoothCamera;
                     mc.options.smoothCamera = true;
+                    modifiedSmoothCamera = true;
                 }
                 wasZooming = true;
             }
@@ -53,29 +61,33 @@ public final class ZoomController {
         }
     }
 
+    public static boolean isExternalZoomModLoaded() {
+        List<? extends String> current = ClientOptConfig.ZOOM_EXCLUDED_MODS.get();
+        if (current != lastZoomExcludedList) {
+            boolean found = false;
+            for (String modId : current) {
+                if (ModList.get().isLoaded(modId)) {
+                    found = true;
+                    break;
+                }
+            }
+            conflictingZoomModPresent = found;
+            lastZoomExcludedList = current;
+        }
+        return conflictingZoomModPresent;
+    }
+
     private static void restoreSmoothCameraIfNeeded() {
         if (wasZooming) {
-            Minecraft mc = Minecraft.getInstance();
-            if (ClientOptConfig.ZOOM_SMOOTH_CAMERA.get()) {
-                mc.options.smoothCamera = previousSmoothCamera;
+            if (modifiedSmoothCamera) {
+                Minecraft.getInstance().options.smoothCamera = previousSmoothCamera;
+                modifiedSmoothCamera = false;
             }
             wasZooming = false;
         }
     }
 
     private static boolean isZoomActiveAllowed() {
-        if (!ClientOptConfig.ENABLE_ZOOM.get()) {
-            return false;
-        }
-        if (conflictingZoomModChecked == null) {
-            conflictingZoomModChecked = false;
-            for (String modId : ClientOptConfig.ZOOM_EXCLUDED_MODS.get()) {
-                if (ModList.get().isLoaded(modId)) {
-                    conflictingZoomModChecked = true;
-                    break;
-                }
-            }
-        }
-        return !conflictingZoomModChecked;
+        return ClientOptConfig.ENABLE_ZOOM.get() && !isExternalZoomModLoaded();
     }
 }

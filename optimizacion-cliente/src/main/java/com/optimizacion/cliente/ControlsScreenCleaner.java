@@ -17,15 +17,17 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Limpia visualmente la pantalla de Controles ocultando teclas sin asignar o secundarias,
- * dejando un boton rapido para mostrar todas cuando el jugador lo necesite.
+ * Limpia visualmente la pantalla de Controles ocultando teclas sin asignar,
+ * dejando un boton rapido para alternar entre esenciales y todas.
  */
 public final class ControlsScreenCleaner {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<KeyBindsScreen, List<KeyBindsList.Entry>> ORIGINAL_ENTRIES = new WeakHashMap<>();
+    // Clave por instancia de KeyBindsList (no por Screen) para evitar entradas obsoletas al redimensionar la ventana.
+    private static final Map<KeyBindsList, List<KeyBindsList.Entry>> ORIGINAL_ENTRIES = new WeakHashMap<>();
     private static Field keyEntryField;
     private static boolean keyFieldLookupAttempted = false;
-    private static Boolean conflictingControlsModChecked = null;
+    private static volatile List<? extends String> lastControlsExcludedList = null;
+    private static volatile boolean conflictingControlsModPresent = false;
 
     private ControlsScreenCleaner() {
     }
@@ -43,19 +45,19 @@ public final class ControlsScreenCleaner {
             return;
         }
 
-        ORIGINAL_ENTRIES.computeIfAbsent(screen, s -> new ArrayList<>(list.children()));
-        applyFilter(screen, list);
+        ORIGINAL_ENTRIES.computeIfAbsent(list, l -> new ArrayList<>(l.children()));
+        applyFilter(list);
 
-        int btnWidth = 148;
-        int btnX = screen.width - btnWidth - 8;
-        int btnY = 8;
+        int btnWidth = 104;
+        int btnX = Math.max(8, screen.width - btnWidth - 8);
+        int btnY = 6;
 
         Button toggleButton = Button.builder(getToggleLabel(), btn -> {
             boolean next = !ClientOptConfig.HIDE_UNBOUND_CONTROLS_IN_UI.get();
             ClientOptConfig.HIDE_UNBOUND_CONTROLS_IN_UI.set(next);
             ClientOptConfig.saveIfLoaded();
             btn.setMessage(getToggleLabel());
-            applyFilter(screen, list);
+            applyFilter(list);
         }).bounds(btnX, btnY, btnWidth, 20).build();
 
         event.addListener(toggleButton);
@@ -63,11 +65,11 @@ public final class ControlsScreenCleaner {
 
     private static Component getToggleLabel() {
         boolean hidden = ClientOptConfig.HIDE_UNBOUND_CONTROLS_IN_UI.get();
-        return Component.literal(hidden ? "Controles: Solo esenciales" : "Controles: Ver todos");
+        return Component.literal(hidden ? "Solo esenciales" : "Ver todos");
     }
 
-    private static void applyFilter(KeyBindsScreen screen, KeyBindsList list) {
-        List<KeyBindsList.Entry> snapshot = ORIGINAL_ENTRIES.get(screen);
+    private static void applyFilter(KeyBindsList list) {
+        List<KeyBindsList.Entry> snapshot = ORIGINAL_ENTRIES.get(list);
         if (snapshot == null) {
             return;
         }
@@ -96,6 +98,10 @@ public final class ControlsScreenCleaner {
                     filtered.add(keyEntry);
                 }
             } else {
+                if (pendingCategory != null) {
+                    filtered.add(pendingCategory);
+                    pendingCategory = null;
+                }
                 filtered.add(entry);
             }
         }
@@ -105,18 +111,20 @@ public final class ControlsScreenCleaner {
     }
 
     private static boolean hasConflictingControlsMod() {
-        if (conflictingControlsModChecked != null) {
-            return conflictingControlsModChecked;
-        }
-        for (String modId : ClientOptConfig.CONTROLS_SCREEN_EXCLUDED_MODS.get()) {
-            if (ModList.get().isLoaded(modId)) {
-                conflictingControlsModChecked = true;
-                LOGGER.info("ControlsScreenCleaner desactivado por compatibilidad con '{}'.", modId);
-                return true;
+        List<? extends String> current = ClientOptConfig.CONTROLS_SCREEN_EXCLUDED_MODS.get();
+        if (current != lastControlsExcludedList) {
+            boolean found = false;
+            for (String modId : current) {
+                if (ModList.get().isLoaded(modId)) {
+                    found = true;
+                    LOGGER.info("ControlsScreenCleaner desactivado por compatibilidad con '{}'.", modId);
+                    break;
+                }
             }
+            conflictingControlsModPresent = found;
+            lastControlsExcludedList = current;
         }
-        conflictingControlsModChecked = false;
-        return false;
+        return conflictingControlsModPresent;
     }
 
     private static boolean shouldDisplayKey(KeyBindsList.KeyEntry entry) {
@@ -124,7 +132,16 @@ public final class ControlsScreenCleaner {
         if (mapping == null) {
             return true;
         }
-        return !mapping.isUnbound() || ClientOptConfig.ESSENTIAL_KEYS.get().contains(mapping.getName());
+        String name = mapping.getName();
+        if (!mapping.isUnbound() || ClientOptConfig.ESSENTIAL_KEYS.get().contains(name)) {
+            return true;
+        }
+        for (String prefix : ClientOptConfig.PROTECTED_KEY_PREFIXES.get()) {
+            if (!prefix.isEmpty() && name.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static KeyBindsList findKeyBindsList(KeyBindsScreen screen) {

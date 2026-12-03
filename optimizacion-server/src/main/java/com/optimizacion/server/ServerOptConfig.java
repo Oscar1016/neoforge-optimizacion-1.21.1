@@ -40,7 +40,11 @@ public final class ServerOptConfig {
             "minecraft:dolphin",
             "minecraft:sniffer",
             "minecraft:camel",
-            "minecraft:trader_llama"
+            "minecraft:trader_llama",
+            "minecraft:shulker",
+            "minecraft:frog",
+            "minecraft:armadillo",
+            "minecraft:turtle"
     );
 
     public static final List<String> DEFAULT_EXCLUDED_NAMESPACES = List.of(
@@ -51,6 +55,11 @@ public final class ServerOptConfig {
             "twilightforest",
             "aether",
             "blue_skies",
+            "undergarden",
+            "deeperdarker",
+            "eternal_starlight",
+            "the_bumblezone",
+            "ad_astra",
             "alexsmobs",
             "alexscaves",
             "iceandfire",
@@ -59,9 +68,14 @@ public final class ServerOptConfig {
             "born_in_chaos_v1",
             "bosses_of_mass_destruction",
             "ars_nouveau",
+            "irons_spellbooks",
             "guardvillagers",
             "easy_villagers",
-            "touhou_little_maid"
+            "touhou_little_maid",
+            "naturalist",
+            "friendsandfoes",
+            "endermanoverhaul",
+            "creeperoverhaul"
     );
 
     public static final List<String> DEFAULT_CONFLICTING_THROTTLE_MODS = List.of(
@@ -96,8 +110,8 @@ public final class ServerOptConfig {
                 .comment("Reduce ticks de mobs comunes lejos de jugadores para ahorrar CPU sin afectar granjas cercanas.")
                 .define("activarAhorroMobsLejanos", true);
         DISTANT_MOB_RANGE_BLOCKS = builder
-                .comment("Distancia minima en bloques al jugador mas cercano para aplicar ahorro de ticks.")
-                .defineInRange("distanciaMobsLejanos", 48, 24, 128);
+                .comment("Distancia minima en bloques al jugador mas cercano para aplicar ahorro de ticks (64 protege granjas vanilla/AFK cercanas).")
+                .defineInRange("distanciaMobsLejanos", 64, 24, 128);
         DISTANT_MOB_TICK_INTERVAL = builder
                 .comment("Ejecuta 1 de cada N ticks completos en mobs lejanos (2 = mitad de carga).")
                 .defineInRange("intervaloTickMobsLejanos", 3, 2, 6);
