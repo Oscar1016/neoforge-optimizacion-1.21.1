@@ -80,6 +80,8 @@ public final class OptServerBundleLocator implements IDependencyLocator {
         } catch (IOException ex) {
             throw new IllegalStateException("Error abriendo mods integrados en optimizacion-server", ex);
         } finally {
+            // Se deja abierto intencionalmente mientras este activo: los mods montados via jij:// siguen leyendo del jar
+            // durante todo el arranque y la sesion; solo cerramos si ya habia quedado cerrado o sin abrir por completo.
             if (outerJarFs != null && !outerJarFs.isOpen()) {
                 try {
                     outerJarFs.close();

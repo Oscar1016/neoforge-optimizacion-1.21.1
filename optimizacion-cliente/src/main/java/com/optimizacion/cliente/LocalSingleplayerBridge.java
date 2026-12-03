@@ -36,6 +36,7 @@ public final class LocalSingleplayerBridge {
     private final Set<String> activeChunkyWorlds = new HashSet<>();
     private final Map<String, Float> lastProgressByWorld = new ConcurrentHashMap<>();
     private final Map<String, Long> lastChunksByWorld = new ConcurrentHashMap<>();
+    private final Map<String, Boolean> lastCompleteByWorld = new ConcurrentHashMap<>();
 
     private Boolean previousGlobalDhWorldGen = null;
     private volatile boolean listenersRegistered = false;
@@ -89,6 +90,7 @@ public final class LocalSingleplayerBridge {
         }
         lastProgressByWorld.clear();
         lastChunksByWorld.clear();
+        lastCompleteByWorld.clear();
         listenersRegistered = false;
         lastTickStartNanos = 0L;
         smoothedMspt = 0.0;
@@ -105,6 +107,7 @@ public final class LocalSingleplayerBridge {
         }
         lastProgressByWorld.clear();
         lastChunksByWorld.clear();
+        lastCompleteByWorld.clear();
         listenersRegistered = false;
         lastTickStartNanos = 0L;
         smoothedMspt = 0.0;
@@ -135,6 +138,9 @@ public final class LocalSingleplayerBridge {
             if (activeChunkyWorlds.isEmpty()) {
                 return;
             }
+            if (previousGlobalDhWorldGen == null) {
+                pauseDhWorldGenLocked();
+            }
             trackedCopy = new HashSet<>(activeChunkyWorlds);
         }
 
@@ -160,31 +166,47 @@ public final class LocalSingleplayerBridge {
             }
 
             if (!autoPausedByMspt && runningWorld != null && smoothedMspt > PAUSE_MSPT_THRESHOLD) {
-                if (Boolean.TRUE.equals(apiPauseTaskMethod.invoke(api, runningWorld))) {
-                    synchronized (stateLock) {
-                        autoPausedByMspt = true;
-                        autoPausedWorld = runningWorld;
-                    }
-                    LOGGER.info("Pregeneracion local en {} pausada automaticamente por MSPT alto ({} ms)", runningWorld, String.format("%.1f", smoothedMspt));
-                }
-            } else if (autoPausedByMspt && autoPausedWorld != null && smoothedMspt < RESUME_MSPT_THRESHOLD) {
-                String worldToResume = autoPausedWorld;
-                boolean resumed = Boolean.TRUE.equals(apiContinueTaskMethod.invoke(api, worldToResume));
                 synchronized (stateLock) {
-                    autoPausedByMspt = false;
-                    autoPausedWorld = null;
-                    if (!resumed) {
-                        activeChunkyWorlds.remove(worldToResume);
-                        if (activeChunkyWorlds.isEmpty()) {
-                            restoreDhWorldGenLocked();
+                    autoPausedByMspt = true;
+                    autoPausedWorld = runningWorld;
+                }
+                boolean paused = false;
+                try {
+                    paused = Boolean.TRUE.equals(apiPauseTaskMethod.invoke(api, runningWorld));
+                    if (paused) {
+                        LOGGER.info("Pregeneracion local en {} pausada automaticamente por MSPT alto ({} ms)", runningWorld, String.format("%.1f", smoothedMspt));
+                    }
+                } finally {
+                    if (!paused) {
+                        synchronized (stateLock) {
+                            if (runningWorld.equals(autoPausedWorld)) {
+                                autoPausedByMspt = false;
+                                autoPausedWorld = null;
+                            }
                         }
                     }
                 }
-                if (resumed) {
-                    LOGGER.info("Pregeneracion local en {} reanudada automaticamente ({} ms)", worldToResume, String.format("%.1f", smoothedMspt));
+            } else if (autoPausedByMspt && autoPausedWorld != null && smoothedMspt < RESUME_MSPT_THRESHOLD) {
+                String worldToResume = autoPausedWorld;
+                if (!isChunkyRunning(api, worldToResume)) {
+                    boolean resumed = Boolean.TRUE.equals(apiContinueTaskMethod.invoke(api, worldToResume));
+                    synchronized (stateLock) {
+                        autoPausedByMspt = false;
+                        autoPausedWorld = null;
+                        if (!resumed) {
+                            activeChunkyWorlds.remove(worldToResume);
+                            if (activeChunkyWorlds.isEmpty()) {
+                                restoreDhWorldGenLocked();
+                            }
+                        }
+                    }
+                    if (resumed) {
+                        LOGGER.info("Pregeneracion local en {} reanudada automaticamente ({} ms)", worldToResume, String.format("%.1f", smoothedMspt));
+                    }
                 }
             }
-        } catch (ReflectiveOperationException ignored) {
+        } catch (ReflectiveOperationException ex) {
+            LOGGER.debug("No se pudo regular pregeneracion local por MSPT", ex);
         }
     }
 
@@ -240,6 +262,9 @@ public final class LocalSingleplayerBridge {
                 autoPausedByMspt = false;
                 autoPausedWorld = null;
             }
+            lastProgressByWorld.put(dim, 0.0f);
+            lastChunksByWorld.put(dim, 0L);
+            lastCompleteByWorld.put(dim, Boolean.FALSE);
             ctx.getSource().sendSuccess(() -> Component.literal(
                     "[Opt] Pregeneracion local iniciada en " + dim + " (" + radius + " bloques). DH pausado temporalmente."
             ), false);
@@ -303,6 +328,7 @@ public final class LocalSingleplayerBridge {
             }
             boolean resumed = Boolean.TRUE.equals(apiContinueTaskMethod.invoke(api, dim));
             if (resumed) {
+                lastCompleteByWorld.put(dim, Boolean.FALSE);
                 synchronized (stateLock) {
                     autoPausedByMspt = false;
                     autoPausedWorld = null;
@@ -368,7 +394,8 @@ public final class LocalSingleplayerBridge {
         if (api != null) {
             try {
                 chunkyRunning = isChunkyRunning(api, dim);
-            } catch (ReflectiveOperationException ignored) {
+            } catch (ReflectiveOperationException ex) {
+                LOGGER.debug("No se pudo consultar el estado de Chunky en {}", dim, ex);
             }
         }
         float pct = lastProgressByWorld.getOrDefault(dim, 0.0f);
@@ -412,9 +439,11 @@ public final class LocalSingleplayerBridge {
                     String world = String.valueOf(event.getClass().getMethod("world").invoke(event));
                     float progress = ((Number) event.getClass().getMethod("progress").invoke(event)).floatValue();
                     long chunks = ((Number) event.getClass().getMethod("chunks").invoke(event)).longValue();
+                    boolean complete = readEventComplete(event, progress);
                     lastProgressByWorld.put(world, progress);
                     lastChunksByWorld.put(world, chunks);
-                    if (progress >= 100.0f || !isChunkyRunning(api, world)) {
+                    lastCompleteByWorld.put(world, complete);
+                    if (complete || progress >= 100.0f || !isChunkyRunning(api, world)) {
                         return;
                     }
                     synchronized (stateLock) {
@@ -423,14 +452,20 @@ public final class LocalSingleplayerBridge {
                             LOGGER.info("Detectada tarea local de Chunky en {}; Distant Horizons pausado automaticamente.", world);
                         }
                     }
-                } catch (ReflectiveOperationException ignored) {
+                } catch (ReflectiveOperationException ex) {
+                    LOGGER.debug("Error leyendo evento local de progreso de Chunky", ex);
                 }
             };
             Consumer<Object> onComplete = event -> {
                 try {
                     String world = String.valueOf(event.getClass().getMethod("world").invoke(event));
-                    lastProgressByWorld.put(world, 100.0f);
+                    String reason = readEventReason(event);
+                    boolean completed;
                     synchronized (stateLock) {
+                        boolean isOurMsptPause = autoPausedByMspt && world.equals(autoPausedWorld);
+                        if (("PAUSED".equals(reason) || "UNKNOWN".equals(reason)) && isOurMsptPause) {
+                            return;
+                        }
                         if (world.equals(autoPausedWorld)) {
                             autoPausedByMspt = false;
                             autoPausedWorld = null;
@@ -439,8 +474,17 @@ public final class LocalSingleplayerBridge {
                         if (activeChunkyWorlds.isEmpty()) {
                             restoreDhWorldGenLocked();
                         }
+                        completed = "COMPLETED".equals(reason)
+                                || ("UNKNOWN".equals(reason) && Boolean.TRUE.equals(lastCompleteByWorld.get(world)));
                     }
-                } catch (ReflectiveOperationException ignored) {
+                    if (completed) {
+                        lastProgressByWorld.put(world, 100.0f);
+                        LOGGER.info("Pregeneracion local de {} completada. Distant Horizons restaurado.", world);
+                    } else {
+                        LOGGER.info("Pregeneracion local de {} detenida o pausada ({}). Distant Horizons restaurado.", world, reason);
+                    }
+                } catch (ReflectiveOperationException ex) {
+                    LOGGER.debug("Error procesando evento local de finalizacion de Chunky", ex);
                 }
             };
             apiIface.getMethod("onGenerationProgress", Consumer.class).invoke(api, onProgress);
@@ -478,7 +522,31 @@ public final class LocalSingleplayerBridge {
             }
             return api;
         } catch (Throwable t) {
+            LOGGER.debug("No se pudo obtener ChunkyAPI local por reflexion", t);
             return null;
+        }
+    }
+
+    private static boolean readEventComplete(Object event, float progress) {
+        try {
+            return Boolean.TRUE.equals(event.getClass().getMethod("complete").invoke(event));
+        } catch (NoSuchMethodException ex) {
+            return progress >= 100.0f;
+        } catch (ReflectiveOperationException ex) {
+            LOGGER.debug("No se pudo leer complete() del evento local de Chunky", ex);
+            return progress >= 100.0f;
+        }
+    }
+
+    private static String readEventReason(Object event) {
+        try {
+            Object reason = event.getClass().getMethod("reason").invoke(event);
+            return reason != null ? String.valueOf(reason) : "UNKNOWN";
+        } catch (NoSuchMethodException ex) {
+            return "UNKNOWN";
+        } catch (ReflectiveOperationException ex) {
+            LOGGER.debug("No se pudo leer reason() del evento local de Chunky", ex);
+            return "UNKNOWN";
         }
     }
 
@@ -503,7 +571,8 @@ public final class LocalSingleplayerBridge {
                     setDhConfigValue(configValue, Boolean.FALSE);
                 }
             }
-        } catch (ReflectiveOperationException ignored) {
+        } catch (ReflectiveOperationException ex) {
+            LOGGER.debug("No se pudo pausar la generacion distante de DH en local", ex);
         }
     }
 
@@ -519,7 +588,8 @@ public final class LocalSingleplayerBridge {
         }
         try {
             setDhConfigValue(configValue, previous);
-        } catch (ReflectiveOperationException ignored) {
+        } catch (ReflectiveOperationException ex) {
+            LOGGER.debug("No se pudo restaurar la generacion distante de DH en local", ex);
         }
     }
 
@@ -545,6 +615,7 @@ public final class LocalSingleplayerBridge {
             Class<?> worldGenIface = Class.forName("com.seibel.distanthorizons.api.interfaces.config.both.IDhApiWorldGenerationConfig");
             return worldGenIface.getMethod("enableDistantWorldGeneration").invoke(worldGen);
         } catch (Throwable t) {
+            LOGGER.debug("La configuracion API local de Distant Horizons aun no esta disponible", t);
             return null;
         }
     }

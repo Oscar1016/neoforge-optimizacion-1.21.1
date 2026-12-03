@@ -38,9 +38,9 @@ public abstract class DhChunkyStartupMixin {
         }
         try {
             if (!optimizacion$lookupAttempted) {
-                optimizacion$lookupAttempted = true;
                 Class<?> provider = Class.forName("org.popcraft.chunky.ChunkyProvider");
                 optimizacion$chunkyGetMethod = provider.getMethod("get");
+                optimizacion$lookupAttempted = true;
             }
             if (optimizacion$chunkyGetMethod != null && optimizacion$chunkyGetMethod.invoke(null) != null) {
                 optimizacion$chunkyReady = true;

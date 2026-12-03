@@ -91,7 +91,8 @@ public final class OptClientBundleLocator implements IDependencyLocator {
                 skippedNames.add("sodium");
             }
 
-            if (isClient && sodiumLoaded && !present.containsKey("iris") && !hasOculus && !hasEmbeddium) {
+            if (isClient && sodiumLoaded && !present.containsKey("iris") && !hasOculus && !hasEmbeddium
+                    && !isVersionBelow(present.get("sodium"), "0.8.0")) {
                 if (mountBundled(bundledDir.resolve("iris.jar"), pipeline)) {
                     loadedNames.add("iris");
                 }
@@ -123,7 +124,8 @@ public final class OptClientBundleLocator implements IDependencyLocator {
         } catch (IOException ex) {
             throw new IllegalStateException("Error abriendo mods integrados en optimizacion-cliente", ex);
         } finally {
-            // No cerrar outerJarFs si las rutas jij:// apuntan a el; ZipFileSystem es ligero y vive durante el arranque.
+            // Se deja abierto intencionalmente mientras este activo: los mods montados via jij:// siguen leyendo del jar
+            // durante todo el arranque y la sesion; solo cerramos si ya habia quedado cerrado o sin abrir por completo.
             if (outerJarFs != null && !outerJarFs.isOpen()) {
                 try {
                     outerJarFs.close();
