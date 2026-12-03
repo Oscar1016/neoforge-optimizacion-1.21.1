@@ -16,7 +16,7 @@ Al arrancar, el paquete comprueba tu carpeta `mods/` y aplica estas reglas autom
 
 ## 2. Protección automática de granjas y mods en servidor
 
-Toda la configuración de servidor puede ajustarse si lo necesitas en `config/optimizacion_server-server.toml`:
+Toda la configuración de servidor puede ajustarse si lo necesitas en `<carpeta del mundo>/serverconfig/optimizacion_server-server.toml` (en un servidor dedicado, normalmente `world/serverconfig/optimizacion_server-server.toml`). Para que todos los mundos nuevos arranquen con tus ajustes, copia ese archivo también a `defaultconfigs/optimizacion_server-server.toml`:
 
 ### A. Granjas y mecánicas protegidas
 * **Sin cambios en redstone ni bloques:** Tolvas, observadores, pistones, dispensadores, spawners, hornos, cultivos y vagonetas funcionan exactamente igual que en vanilla.
