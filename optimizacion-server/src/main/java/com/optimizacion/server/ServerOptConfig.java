@@ -12,6 +12,7 @@ public final class ServerOptConfig {
 
     public static final ModConfigSpec.BooleanValue SILENCE_UNNECESSARY_WARNINGS;
     public static final ModConfigSpec.ConfigValue<String> GENERATION_MODE_PREVIOUS;
+    public static final ModConfigSpec.BooleanValue AUTO_AJUSTE_APLICADO;
 
     public static final ModConfigSpec.BooleanValue ENABLE_DISTANT_MOB_THROTTLE;
     public static final ModConfigSpec.IntValue DISTANT_MOB_RANGE_BLOCKS;
@@ -95,6 +96,9 @@ public final class ServerOptConfig {
         GENERATION_MODE_PREVIOUS = builder
                 .comment("Uso interno")
                 .define("modoGeneracionPrevio", "");
+        AUTO_AJUSTE_APLICADO = builder
+                .comment("Uso interno: el ajuste automatico de DH ya se aplico")
+                .define("autoAjusteAplicado", false);
         builder.pop();
 
         builder.push("entidades_lejanas");

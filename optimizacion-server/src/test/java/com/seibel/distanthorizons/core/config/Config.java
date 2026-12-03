@@ -42,6 +42,10 @@ public final class Config {
             public static ConfigEntry<Boolean> limitIfServerUnhealthy = new ConfigEntry<>(true);
         }
 
+        public static final class MultiThreading {
+            public static ConfigEntry<Integer> numberOfThreads = new ConfigEntry<>(6);
+        }
+
         public static final class Logging {
             public static final class Warning {
                 public static ConfigEntry<Boolean> showLowMemoryWarningOnStartup = new ConfigEntry<>(true);
@@ -71,6 +75,7 @@ public final class Config {
         Common.WorldGenerator.generatorPlan.reset();
         Common.WorldGenerator.chunkGeneratorMode.reset();
         Common.WorldGenerator.limitIfServerUnhealthy.reset();
+        Common.MultiThreading.numberOfThreads.reset();
         Common.Logging.Warning.showLowMemoryWarningOnStartup.reset();
         Common.Logging.Warning.showPoolInsufficientMemoryWarning.reset();
         Common.Logging.Warning.showHighVanillaRenderDistanceWarning.reset();
