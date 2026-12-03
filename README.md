@@ -38,15 +38,14 @@ En lugar de tener 20 o 30 archivos sueltos en tu carpeta `mods/`, el proyecto se
   - Si ya tienes otro gestor de ticks instalado (como `ServerCore` o similar), esta optimización se apaga sola para no duplicar trabajo.
 
 ### 4. Gráficos fluidos, Distant Horizons, Zoom y Controles limpios
-- **Panel de optimización (tecla `º`):** Desde un solo sitio eliges la calidad de Distant Horizons: **Mínimo** (vista lejana apagada, máximo FPS) · **Bajo** · **Medio** · **Alto** · **Auto** (volver a detectar). Desde el mismo panel abres los ajustes de cada mod.
+- **Panel de optimización (tecla `º`):** Desde un solo sitio eliges la calidad de Distant Horizons: **Mínimo** (vista lejana apagada, máximo FPS) · **Bajo** · **Medio** · **Alto** · **Auto** (vista lejana apagada; recalcula la recomendación). Bajo/Medio/Alto activan la vista lejana y cuestan FPS. Desde el mismo panel abres los ajustes de cada mod.
 - **Zoom clásico (`Z`):** Mantiene el zoom `4x` con cámara suave estilo OptiFine; si instalas un mod de zoom dedicado (`Zoomify`, `Ok Zoomer`, `WI Zoom`, etc.), el zoom integrado se desactiva solo.
 - **Controles sin molestias:** Al arrancar por primera vez limpia únicamente teclas de depuración que nadie usa y resuelve colisiones, **conservando intactos** los controles de tus mods (`Cobblemon`, `Create`, `JEI/EMI/REI`, minimapas, chat de voz, `Iris`, etc.). Además añade un botón rápido en *Opciones → Controles → Asignación de teclas* para ocultar o mostrar las teclas sin asignar.
 - **Ahorro al minimizar:** Reduce el consumo cuando el juego está en segundo plano mediante `Dynamic FPS` (o con su propio limitador de respaldo si quitas `Dynamic FPS`).
 
 ### 5. Ajuste automático
-- **Primer arranque:** elige la calidad de Distant Horizons según tu gráfica.
-- **Juego lento:** si el juego va lento, la baja sola.
-- **Cambio de gráfica:** si cambias de gráfica (p. ej. de la integrada a la dedicada), vuelve a detectar.
+- **Primer arranque:** la vista lejana (Distant Horizons) viene **apagada** para dar el máximo de FPS en cualquier PC. El panel `º` te recomienda el nivel que aguanta tu gráfica y tú decides si activarla.
+- **Cambio de gráfica:** si cambias de gráfica (p. ej. de la integrada a la dedicada), recalcula la recomendación y te avisa; no activa nada solo.
 - **Tu configuración manda:** no toca nada si ya configuraste Distant Horizons a mano.
 - **En servidor:** ajusta los hilos de Distant Horizons al procesador.
 
@@ -77,7 +76,7 @@ Disponibles siempre para cada jugador en su propio cliente:
 | `/optc estado` | Muestra la lista de mods de optimización compatibles detectados y activos en tu juego. |
 
 ### Panel de optimización (tecla `º`)
-Pulsa `º` para abrir el panel: elige la calidad de Distant Horizons (**Mínimo** · **Bajo** · **Medio** · **Alto** · **Auto**, que vuelve a detectar) y accede a los ajustes de cada mod.
+Pulsa `º` para abrir el panel: elige la calidad de Distant Horizons (**Mínimo** · **Bajo** · **Medio** · **Alto** · **Auto**, que apaga la vista lejana y recalcula la recomendación; el panel muestra el nivel recomendado para tu PC) y accede a los ajustes de cada mod.
 
 ---
 
@@ -85,7 +84,7 @@ Pulsa `º` para abrir el panel: elige la calidad de Distant Horizons (**Mínimo*
 
 1. Usa **Minecraft 1.21.1** con **NeoForge 21.1.262 o superior**.
 2. Mete en la carpeta `mods/`:
-   * **Jugadores / Un jugador:** solo `optimizacion-cliente-1.1.0.jar`.
-   * **Servidor dedicado:** solo `optimizacion-server-1.1.0.jar`.
+   * **Jugadores / Un jugador:** solo `optimizacion-cliente-1.1.1.jar`.
+   * **Servidor dedicado:** solo `optimizacion-server-1.1.1.jar`.
 3. Asigna **entre 4 GB y 6 GB de RAM** (o más solo si juegas un modpack gigante).
-4. Entra al mundo. Pulsa `º` para abrir el panel si quieres cambiar la calidad (no hace falta: se ajusta sola).
+4. Entra al mundo. Pulsa `º` para abrir el panel si quieres cambiar la calidad (no hace falta: la vista lejana viene apagada para máximo FPS).

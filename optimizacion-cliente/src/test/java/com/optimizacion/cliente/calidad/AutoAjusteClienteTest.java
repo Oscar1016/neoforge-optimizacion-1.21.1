@@ -39,7 +39,7 @@ class AutoAjusteClienteTest {
         assertTrue(AplicadorCalidad.aplicarDh(n1));
         assertEquals(64, Config.Client.Advanced.Graphics.Quality.lodChunkRenderDistanceRadius.get());
 
-        // La calibracion baja a MINIMO (no toca radio ni quality)
+        // Nivel automatico MINIMO (no toca radio ni quality)
         AplicadorCalidad.aplicarDh(NivelCalidad.MINIMO);
 
         // Cambio a la dedicada: sigue "sin tocar" con el nivel guardado MINIMO
@@ -50,6 +50,19 @@ class AutoAjusteClienteTest {
         AplicadorCalidad.aplicarDh(n2);
         assertEquals(256, Config.Client.Advanced.Graphics.Quality.lodChunkRenderDistanceRadius.get());
         assertTrue(Config.Client.quickEnableRendering.get());
+    }
+
+    @Test
+    void nivelAutomaticoEsMinimo() {
+        assertEquals(NivelCalidad.MINIMO, AutoAjusteCliente.nivelAutomatico());
+    }
+
+    @Test
+    void mensajes() {
+        assertEquals("[OptCliente] Vista lejana desactivada para maximo FPS.",
+                AutoAjusteCliente.mensajePrimerArranque(NivelCalidad.MINIMO));
+        assertEquals("[OptCliente] Vista lejana desactivada para maximo FPS. Tu PC puede con el nivel BAJO: pulsa º para activarla.",
+                AutoAjusteCliente.mensajePrimerArranque(NivelCalidad.BAJO));
     }
 
     @Test

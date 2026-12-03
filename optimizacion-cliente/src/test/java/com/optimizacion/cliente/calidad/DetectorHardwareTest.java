@@ -45,5 +45,7 @@ class DetectorHardwareTest {
         assertEquals(-1, MINIMO.radioLod());
         assertNull(MINIMO.qualityPreset());
         assertEquals(256, ALTO.radioLod());
+        assertEquals(-1, MINIMO.distanciaMax());
+        assertEquals(-1, MINIMO.simulacionMax());
     }
 }

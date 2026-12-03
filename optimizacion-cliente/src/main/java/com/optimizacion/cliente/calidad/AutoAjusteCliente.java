@@ -10,11 +10,12 @@ import org.slf4j.Logger;
 
 import java.util.List;
 
-/** Auto-ajuste de calidad de DH al primer arranque y al cambiar de grafica. */
+/** Auto-ajuste de calidad de DH (vista lejana apagada por defecto) al primer arranque y al cambiar de grafica. */
 public final class AutoAjusteCliente {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static final int VERSION_AUTO_AJUSTE = 1;
+    /** 2 = v1.1.1: vista lejana apagada por defecto (re-aplica a quien venia de la 1.1.0 sin tocar DH). */
+    public static final int VERSION_AUTO_AJUSTE = 2;
 
     /** Claves de DH que decide el auto-ajuste (clase anidada, campo). */
     public static final List<String[]> CLAVES_DH = List.of(
@@ -149,34 +150,56 @@ public final class AutoAjusteCliente {
         NivelCalidad nivelGuardado = NivelCalidad.desdeNombre(ClientOptConfig.NIVEL_ACTUAL.get());
         Accion accion = forzar ? Accion.APLICAR : decidir(primeraVez, hardwareCambio, dhSinTocar(nivelGuardado));
 
+        NivelCalidad recomendado = DetectorHardware.elegir(renderer, InfoGpu.vramMb(),
+                Runtime.getRuntime().availableProcessors(),
+                Runtime.getRuntime().maxMemory() / (1024L * 1024L));
+        ClientOptConfig.NIVEL_RECOMENDADO.set(recomendado.name());
+
         switch (accion) {
             case APLICAR -> {
-                NivelCalidad nivel = DetectorHardware.elegir(renderer,InfoGpu.vramMb(),
-                        Runtime.getRuntime().availableProcessors(),
-                        Runtime.getRuntime().maxMemory() / (1024L * 1024L));
-                AplicadorCalidad.aplicarDh(nivel);
-                AplicadorCalidad.aplicarVanilla(nivel, mc.options);
-                ClientOptConfig.NIVEL_ACTUAL.set(nivel.name());
-                ClientOptConfig.CALIBRANDO.set(true);
-                ClientOptConfig.NIVEL_MANUAL.set(false);
-                if (hardwareCambio) {
-                    mensaje(mc, "[OptCliente] Grafica nueva detectada (" + huella
-                            + "): calidad ajustada a nivel " + nivel.name() + ". Pulsa º para cambiarla.");
-                } else if (nivel == NivelCalidad.MINIMO) {
-                    mensaje(mc, "[OptCliente] Tu PC va justo: vista lejana desactivada para ganar FPS. Pulsa º para cambiarlo.");
+                boolean manual = ClientOptConfig.NIVEL_MANUAL.get();
+                if (hardwareCambio && manual && !forzar) {
+                    // Nivel elegido a mano: se respeta
+                    LOGGER.info("Grafica nueva: se respeta el nivel manual");
                 } else {
-                    mensaje(mc, "[OptCliente] Calidad ajustada a tu PC (nivel " + nivel.name()
-                            + "). Pulsa º para cambiarla.");
+                    NivelCalidad nivel = nivelAutomatico();
+                    AplicadorCalidad.aplicarDh(nivel);
+                    AplicadorCalidad.aplicarVanilla(nivel, mc.options);
+                    ClientOptConfig.NIVEL_ACTUAL.set(nivel.name());
+                    ClientOptConfig.NIVEL_MANUAL.set(false);
+                    LOGGER.info("Calidad automatica: {} (recomendado {})", nivel.name(), recomendado.name());
+                }
+                if (hardwareCambio) {
+                    mensaje(mc, mensajeGraficaNueva(huella, recomendado));
+                } else {
+                    mensaje(mc, mensajePrimerArranque(recomendado));
                 }
             }
-            case AVISAR -> mensaje(mc, "[OptCliente] Grafica nueva detectada (" + huella
-                    + "). Pulsa º y elige Auto para ajustar la calidad.");
+            case AVISAR -> mensaje(mc, mensajeGraficaNueva(huella, recomendado));
             case NADA -> LOGGER.info("DH configurado a mano; auto-ajuste omitido");
         }
 
         ClientOptConfig.AUTO_AJUSTE_VERSION.set(VERSION_AUTO_AJUSTE);
         ClientOptConfig.HUELLA_HARDWARE.set(huella);
         ClientOptConfig.saveIfLoaded();
+    }
+
+    /** Nivel que aplica Auto: la vista lejana viene apagada para todos (maximo FPS). */
+    static NivelCalidad nivelAutomatico() {
+        return NivelCalidad.MINIMO;
+    }
+
+    static String mensajePrimerArranque(NivelCalidad recomendado) {
+        String base = "[OptCliente] Vista lejana desactivada para maximo FPS.";
+        if (recomendado == NivelCalidad.MINIMO) {
+            return base;
+        }
+        return base + " Tu PC puede con el nivel " + recomendado.name() + ": pulsa º para activarla.";
+    }
+
+    static String mensajeGraficaNueva(String huella, NivelCalidad recomendado) {
+        return "[OptCliente] Grafica nueva detectada (" + huella + "). Recomendado: " + recomendado.name()
+                + ". Pulsa º para cambiar la calidad.";
     }
 
     /** Para el panel: nivel elegido a mano. */
@@ -186,8 +209,8 @@ public final class AutoAjusteCliente {
         AplicadorCalidad.aplicarVanilla(n, mc.options);
         ClientOptConfig.NIVEL_ACTUAL.set(n.name());
         ClientOptConfig.NIVEL_MANUAL.set(true);
-        ClientOptConfig.CALIBRANDO.set(false);
         ClientOptConfig.saveIfLoaded();
+        LOGGER.info("Calidad elegida a mano: {}", n.name());
     }
 
     /** Para el panel: vuelve a Auto y ejecuta el flujo ya, ignorando dhSinTocar. */

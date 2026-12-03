@@ -17,6 +17,9 @@ public final class ListaPantallasMods {
 
     private static final Set<String> EXCLUIDOS = Set.of("optimizacion_cliente", "minecraft", "neoforge");
 
+    /** Mods cuya "pantalla de ajustes" no es una pantalla real (abre un archivo). */
+    public static final Set<String> SIN_PANTALLA_REAL = Set.of("badoptimizations");
+
     private ListaPantallasMods() {
     }
 
@@ -24,13 +27,13 @@ public final class ListaPantallasMods {
     public static List<String> ordenar(Collection<String> modIdsConPantalla, Function<String, String> nombreVisible) {
         List<String> resultado = new ArrayList<>();
         for (String id : PRIORITARIOS) {
-            if (modIdsConPantalla.contains(id) && !EXCLUIDOS.contains(id)) {
+            if (modIdsConPantalla.contains(id) && !EXCLUIDOS.contains(id) && !SIN_PANTALLA_REAL.contains(id)) {
                 resultado.add(id);
             }
         }
         List<String> resto = new ArrayList<>();
         for (String id : modIdsConPantalla) {
-            if (!EXCLUIDOS.contains(id) && !PRIORITARIOS.contains(id)) {
+            if (!EXCLUIDOS.contains(id) && !SIN_PANTALLA_REAL.contains(id) && !PRIORITARIOS.contains(id)) {
                 resto.add(id);
             }
         }

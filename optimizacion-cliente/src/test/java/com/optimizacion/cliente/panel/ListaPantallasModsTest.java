@@ -17,6 +17,11 @@ class ListaPantallasModsTest {
     }
 
     @Test
+    void excluyeBadoptimizations() {
+        assertEquals(List.of("sodium"), ListaPantallasMods.ordenar(Set.of("sodium", "badoptimizations"), id -> id));
+    }
+
+    @Test
     void vacia() {
         assertTrue(ListaPantallasMods.ordenar(Set.of(), id -> id).isEmpty());
     }
