@@ -9,17 +9,21 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Aplica el parche de arranque DH+Chunky en Singleplayer solo si optimizacion_server no esta instalado.
+ * Controla la activacion selectiva de mixins segun los mods cargados en cliente/singleplayer.
  */
 public final class OptClientMixinPlugin implements IMixinConfigPlugin {
-    private boolean shouldApply;
+    private boolean hasDh;
+    private boolean hasChunky;
+    private boolean hasAllTheLeaks;
+    private boolean hasOptServer;
 
     @Override
     public void onLoad(String mixinPackage) {
         LoadingModList mods = LoadingModList.get();
-        this.shouldApply = mods.getModFileById("distanthorizons") != null
-                && mods.getModFileById("chunky") != null
-                && mods.getModFileById("optimizacion_server") == null;
+        this.hasDh = mods.getModFileById("distanthorizons") != null;
+        this.hasChunky = mods.getModFileById("chunky") != null;
+        this.hasAllTheLeaks = mods.getModFileById("alltheleaks") != null;
+        this.hasOptServer = mods.getModFileById("optimizacion_server") != null;
     }
 
     @Override
@@ -29,7 +33,19 @@ public final class OptClientMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return shouldApply;
+        if (mixinClassName.endsWith(".DhChunkyStartupMixin")) {
+            return hasDh && hasChunky && !hasOptServer;
+        }
+        if (mixinClassName.endsWith(".DhStartupWarningsMixin") || mixinClassName.endsWith(".DhLoggerWarningsMixin")) {
+            return hasDh && !hasOptServer;
+        }
+        if (mixinClassName.endsWith(".DhClientWarningsMixin")) {
+            return hasDh;
+        }
+        if (mixinClassName.endsWith(".AllTheLeaksMemoryWarningMixin")) {
+            return hasAllTheLeaks && !hasOptServer;
+        }
+        return false;
     }
 
     @Override

@@ -34,6 +34,7 @@ El mod lo resuelve en tres pasos:
 * **Arranque ordenado:** Retrasa el enlace entre Distant Horizons y Chunky justo hasta que Chunky termina de inicializar al abrir el mundo.
 * **Pausa y reanudación automática:** Tanto si lanzas `/opt pregen` como si usas el comando nativo `/chunky start`, el puente detecta la tarea activa, pausa la generación distante de Distant Horizons mientras Chunky trabaja y la restaura al acabar o cancelar.
 * **Protección por rendimiento (`MSPT`):** Si durante una pregeneración el servidor supera el umbral seguro de tiempo por tick, Chunky se pausa unos segundos y se reanuda solo cuando el servidor vuelve a ir fluido.
+* **Avisos falsos silenciados:** Como Chunky y DH ya están coordinados, el mod silencia en consola y chat los avisos alarmistas no fatales de Distant Horizons (`Chunky detected`, `G1 Garbage collector detected`, `Low memory detected`, `C2ME missing`, etc.), el aviso de umbral de RAM previo al GC de `AllTheLeaks` y el toast de *Social Interactions* cuando su tecla está desasignada, sin ocultar errores reales.
 
 ---
 

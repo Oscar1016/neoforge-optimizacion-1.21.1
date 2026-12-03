@@ -68,6 +68,10 @@ public final class KeybindSimplifier {
             dhDebugKeysAttemptedAfterLogin = true;
             disableDistantHorizonsDebugKeys();
         }
+        Options options = Minecraft.getInstance().options;
+        if (suppressUnboundSocialInteractionsToast(options)) {
+            options.save();
+        }
     }
 
     /**
@@ -125,6 +129,7 @@ public final class KeybindSimplifier {
         }
 
         disableDistantHorizonsDebugKeys();
+        suppressUnboundSocialInteractionsToast(options);
         KeyMapping.resetMapping();
         options.save();
 
@@ -179,6 +184,7 @@ public final class KeybindSimplifier {
         }
 
         disableDistantHorizonsDebugKeys();
+        suppressUnboundSocialInteractionsToast(options);
         KeyMapping.resetMapping();
         options.save();
 
@@ -210,6 +216,14 @@ public final class KeybindSimplifier {
             }
         }
         return new CleanSummary(active, unbound);
+    }
+
+    private static boolean suppressUnboundSocialInteractionsToast(Options options) {
+        if (options.keySocialInteractions.isUnbound() && !options.joinedFirstServer) {
+            options.joinedFirstServer = true;
+            return true;
+        }
+        return false;
     }
 
     private static boolean conflictsWithAny(KeyMapping candidate, List<KeyMapping> existing) {

@@ -14,6 +14,7 @@ public final class ServerOptConfig {
     public static final ModConfigSpec.BooleanValue AUTO_THROTTLE_PREGEN;
     public static final ModConfigSpec.DoubleValue PAUSE_MSPT_THRESHOLD;
     public static final ModConfigSpec.DoubleValue RESUME_MSPT_THRESHOLD;
+    public static final ModConfigSpec.BooleanValue SILENCE_UNNECESSARY_WARNINGS;
 
     public static final ModConfigSpec.BooleanValue ENABLE_DISTANT_MOB_THROTTLE;
     public static final ModConfigSpec.IntValue DISTANT_MOB_RANGE_BLOCKS;
@@ -103,6 +104,9 @@ public final class ServerOptConfig {
         RESUME_MSPT_THRESHOLD = builder
                 .comment("MSPT seguro para reanudar la pregeneracion tras una pausa automatica.")
                 .defineInRange("umbralMsptReanudar", 32.0, 10.0, 100.0);
+        SILENCE_UNNECESSARY_WARNINGS = builder
+                .comment("Oculta avisos informativos o alarmistas innecesarios de Distant Horizons (GC, C2ME, Chunky ya coordinado) y AllTheLeaks en consola/chat.")
+                .define("silenciarAvisosInnecesarios", true);
         builder.pop();
 
         builder.push("entidades_lejanas");
@@ -133,5 +137,9 @@ public final class ServerOptConfig {
     }
 
     private ServerOptConfig() {
+    }
+
+    public static boolean shouldSilenceWarnings() {
+        return !SPEC.isLoaded() || SILENCE_UNNECESSARY_WARNINGS.get();
     }
 }

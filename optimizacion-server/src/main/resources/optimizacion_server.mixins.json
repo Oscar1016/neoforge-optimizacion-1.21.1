@@ -5,7 +5,10 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "com.optimizacion.server.mixin.OptServerMixinPlugin",
   "mixins": [
-    "DhChunkyStartupMixin"
+    "DhChunkyStartupMixin",
+    "DhStartupWarningsMixin",
+    "DhLoggerWarningsMixin",
+    "AllTheLeaksMemoryWarningMixin"
   ],
   "injectors": {
     "defaultRequire": 0

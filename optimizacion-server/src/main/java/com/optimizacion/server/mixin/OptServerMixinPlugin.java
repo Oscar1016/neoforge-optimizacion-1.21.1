@@ -9,16 +9,19 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Solo aplica el parche de arranque DH+Chunky cuando ambos mods estan presentes.
+ * Controla la activacion selectiva de mixins del servidor segun los mods presentes.
  */
 public final class OptServerMixinPlugin implements IMixinConfigPlugin {
-    private boolean bothPresent;
+    private boolean hasDh;
+    private boolean hasChunky;
+    private boolean hasAllTheLeaks;
 
     @Override
     public void onLoad(String mixinPackage) {
         LoadingModList mods = LoadingModList.get();
-        this.bothPresent = mods.getModFileById("distanthorizons") != null
-                && mods.getModFileById("chunky") != null;
+        this.hasDh = mods.getModFileById("distanthorizons") != null;
+        this.hasChunky = mods.getModFileById("chunky") != null;
+        this.hasAllTheLeaks = mods.getModFileById("alltheleaks") != null;
     }
 
     @Override
@@ -28,7 +31,16 @@ public final class OptServerMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return bothPresent;
+        if (mixinClassName.endsWith(".DhChunkyStartupMixin")) {
+            return hasDh && hasChunky;
+        }
+        if (mixinClassName.endsWith(".DhStartupWarningsMixin") || mixinClassName.endsWith(".DhLoggerWarningsMixin")) {
+            return hasDh;
+        }
+        if (mixinClassName.endsWith(".AllTheLeaksMemoryWarningMixin")) {
+            return hasAllTheLeaks;
+        }
+        return false;
     }
 
     @Override

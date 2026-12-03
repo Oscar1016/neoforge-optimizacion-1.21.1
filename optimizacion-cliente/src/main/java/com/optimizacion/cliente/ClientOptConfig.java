@@ -21,6 +21,7 @@ public final class ClientOptConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_UNFOCUSED_FPS_FALLBACK;
     public static final ModConfigSpec.IntValue UNFOCUSED_FPS_LIMIT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> UNFOCUSED_FPS_EXCLUDED_MODS;
+    public static final ModConfigSpec.BooleanValue SILENCE_UNNECESSARY_WARNINGS;
 
     public static final ModConfigSpec.BooleanValue ENABLE_ZOOM;
     public static final ModConfigSpec.DoubleValue ZOOM_DEFAULT_FACTOR;
@@ -160,6 +161,9 @@ public final class ClientOptConfig {
         UNFOCUSED_FPS_EXCLUDED_MODS = builder
                 .comment("Mods de ahorro de FPS en segundo plano que desactivan automaticamente nuestro limite alternativo.")
                 .defineListAllowEmpty("modsExcluidosFpsSegundoPlano", DEFAULT_UNFOCUSED_FPS_EXCLUDED_MODS, () -> "", obj -> obj instanceof String);
+        SILENCE_UNNECESSARY_WARNINGS = builder
+                .comment("Oculta avisos informativos o alarmistas innecesarios (Chunky detectado en DH, G1GC, memoria baja, C2ME faltante, etc.) manteniendo errores reales.")
+                .define("silenciarAvisosInnecesarios", true);
         builder.pop();
 
         builder.push("zoom");
@@ -187,5 +191,9 @@ public final class ClientOptConfig {
         if (SPEC.isLoaded()) {
             SPEC.save();
         }
+    }
+
+    public static boolean shouldSilenceWarnings() {
+        return !SPEC.isLoaded() || SILENCE_UNNECESSARY_WARNINGS.get();
     }
 }
