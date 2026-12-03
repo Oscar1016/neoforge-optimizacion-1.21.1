@@ -12,5 +12,8 @@
   "optimizacion_cliente.panel.modo_auto": "automatico",
   "optimizacion_cliente.panel.modo_manual": "elegido por ti",
   "optimizacion_cliente.panel.mods": "Ajustes de cada mod",
-  "optimizacion_cliente.panel.sin_dh": "Distant Horizons no esta instalado: solo se ajusta la distancia normal"
+  "optimizacion_cliente.panel.sin_dh": "Distant Horizons no esta instalado: solo se ajusta la distancia normal",
+  "optimizacion_cliente.panel.recomendado": "Recomendado para tu PC: %s",
+  "optimizacion_cliente.panel.recomendado_tooltip": "Recomendado para tu PC",
+  "optimizacion_cliente.panel.coste_dh": "Activa la vista lejana: se ve mas lejos pero cuesta FPS"
 }

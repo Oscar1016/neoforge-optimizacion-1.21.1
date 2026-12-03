@@ -27,15 +27,15 @@ public final class AplicadorCalidad {
         return ok;
     }
 
-    /** Baja distancia de render y de simulacion solo si son mayores que el maximo del nivel. */
+    /** Baja distancia de render y de simulacion solo si son mayores que el maximo del nivel (-1 = no tocar). */
     public static void aplicarVanilla(NivelCalidad n, Options o) {
         try {
             boolean cambio = false;
-            if (o.renderDistance().get() > n.distanciaMax()) {
+            if (n.distanciaMax() >= 0 && o.renderDistance().get() > n.distanciaMax()) {
                 o.renderDistance().set(n.distanciaMax());
                 cambio = true;
             }
-            if (o.simulationDistance().get() > n.simulacionMax()) {
+            if (n.simulacionMax() >= 0 && o.simulationDistance().get() > n.simulacionMax()) {
                 o.simulationDistance().set(n.simulacionMax());
                 cambio = true;
             }

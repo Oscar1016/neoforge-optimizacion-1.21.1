@@ -28,7 +28,7 @@ public final class ClientOptConfig {
     public static final ModConfigSpec.IntValue AUTO_AJUSTE_VERSION;
     public static final ModConfigSpec.ConfigValue<String> HUELLA_HARDWARE;
     public static final ModConfigSpec.ConfigValue<String> NIVEL_ACTUAL;
-    public static final ModConfigSpec.BooleanValue CALIBRANDO;
+    public static final ModConfigSpec.ConfigValue<String> NIVEL_RECOMENDADO;
     public static final ModConfigSpec.BooleanValue NIVEL_MANUAL;
 
     public static final ModConfigSpec.BooleanValue ENABLE_ZOOM;
@@ -191,9 +191,9 @@ public final class ClientOptConfig {
         NIVEL_ACTUAL = builder
                 .comment("Uso interno")
                 .define("nivelActual", "");
-        CALIBRANDO = builder
+        NIVEL_RECOMENDADO = builder
                 .comment("Uso interno")
-                .define("calibrando", false);
+                .define("nivelRecomendado", "");
         NIVEL_MANUAL = builder
                 .comment("Uso interno")
                 .define("nivelManual", false);

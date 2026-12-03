@@ -37,6 +37,10 @@ public final class PanelOptimizacionScreen extends Screen {
     private final Map<String, String> nombres = new HashMap<>();
     private List<String> ids = List.of();
     private Component textoNivel = Component.empty();
+    private Component textoRecomendado = Component.empty();
+    private boolean sinDh;
+    /** Mods cuya pantalla resulto no existir o ser el propio panel: no se vuelven a mostrar en esta sesion. */
+    private static final java.util.Set<String> SIN_PANTALLA = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public PanelOptimizacionScreen() {
         super(Component.translatable(P + "titulo"));
@@ -47,8 +51,8 @@ public final class PanelOptimizacionScreen extends Screen {
         int anchoBoton = Math.max(30, Math.min(60, (this.width - 20 - 4 * 4) / 5));
         int total = anchoBoton * 5 + 4 * 4;
         int x0 = (this.width - total) / 2;
-        int yFila = 34;
-        boolean sinDh = !ModList.get().isLoaded("distanthorizons");
+        int yFila = 40;
+        sinDh = !ModList.get().isLoaded("distanthorizons");
 
         for (int i = 0; i < NIVELES.length; i++) {
             NivelCalidad n = NIVELES[i];
@@ -56,9 +60,6 @@ public final class PanelOptimizacionScreen extends Screen {
                 AutoAjusteCliente.elegirManual(n);
                 refrescar();
             }).bounds(x0 + i * (anchoBoton + 4), yFila, anchoBoton, 20).build();
-            if (sinDh) {
-                b.setTooltip(Tooltip.create(Component.translatable(P + "sin_dh")));
-            }
             botonesNivel[i] = this.addRenderableWidget(b);
         }
         botonAuto = this.addRenderableWidget(Button.builder(Component.translatable(P + "auto"), btn -> {
@@ -70,7 +71,7 @@ public final class PanelOptimizacionScreen extends Screen {
         }
 
         construirListaMods();
-        int yLista = 72;
+        int yLista = 78;
         int altoLista = Math.max(20, this.height - 32 - yLista);
         lista = new ListaMods(this.minecraft, this.width, altoLista, yLista);
         for (String id : ids) {
@@ -90,7 +91,7 @@ public final class PanelOptimizacionScreen extends Screen {
             String id = info.getModId();
             boolean tiene = ModList.get().getModContainerById(id)
                     .flatMap(c -> c.getCustomExtension(IConfigScreenFactory.class)).isPresent();
-            if (tiene) {
+            if (tiene && !SIN_PANTALLA.contains(id)) {
                 conPantalla.add(id);
                 nombres.put(id, info.getDisplayName());
             }
@@ -111,6 +112,25 @@ public final class PanelOptimizacionScreen extends Screen {
                 : Component.translatable(P + actual.name().toLowerCase(java.util.Locale.ROOT));
         textoNivel = Component.translatable(P + "nivel_actual", nombre,
                 Component.translatable(P + (manual ? "modo_manual" : "modo_auto")));
+        NivelCalidad recomendado = cargada ? NivelCalidad.desdeNombre(ClientOptConfig.NIVEL_RECOMENDADO.get()) : null;
+        textoRecomendado = Component.translatable(P + "recomendado", recomendado == null ? Component.literal("-")
+                : Component.translatable(P + recomendado.name().toLowerCase(java.util.Locale.ROOT)));
+        for (int i = 0; i < NIVELES.length; i++) {
+            NivelCalidad n = NIVELES[i];
+            Component tip = null;
+            if (sinDh) {
+                tip = Component.translatable(P + "sin_dh");
+            } else {
+                if (n == recomendado) {
+                    tip = Component.translatable(P + "recomendado_tooltip");
+                }
+                if (n != NivelCalidad.MINIMO) {
+                    Component coste = Component.translatable(P + "coste_dh");
+                    tip = tip == null ? coste : Component.empty().append(tip).append("\n").append(coste);
+                }
+            }
+            botonesNivel[i].setTooltip(tip == null ? null : Tooltip.create(tip));
+        }
     }
 
     private void abrirPantallaMod(String id) {
@@ -124,9 +144,12 @@ public final class PanelOptimizacionScreen extends Screen {
                 return;
             }
             Screen pantalla = factory.createScreen(container, this);
-            if (pantalla != null) {
-                this.minecraft.setScreen(pantalla);
+            if (pantalla == null || pantalla == this) {
+                SIN_PANTALLA.add(id);
+                this.rebuildWidgets();
+                return;
             }
+            this.minecraft.setScreen(pantalla);
         } catch (Throwable t) {
             LOGGER.debug("No se pudo abrir la pantalla de ajustes de {}", id, t);
         }
@@ -135,9 +158,10 @@ public final class PanelOptimizacionScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(this.font, this.title, this.width / 2, 8, 0xFFFFFF);
-        g.drawCenteredString(this.font, textoNivel, this.width / 2, 22, 0xFFFFFF);
-        g.drawCenteredString(this.font, Component.translatable(P + "mods"), this.width / 2, 60, 0xAAAAAA);
+        g.drawCenteredString(this.font, this.title, this.width / 2, 6, 0xFFFFFF);
+        g.drawCenteredString(this.font, textoNivel, this.width / 2, 17, 0xFFFFFF);
+        g.drawCenteredString(this.font, textoRecomendado, this.width / 2, 27, 0xAAAAAA);
+        g.drawCenteredString(this.font, Component.translatable(P + "mods"), this.width / 2, 66, 0xAAAAAA);
     }
 
     private final class ListaMods extends ContainerObjectSelectionList<EntradaMod> {

@@ -12,5 +12,8 @@
   "optimizacion_cliente.panel.modo_auto": "automatic",
   "optimizacion_cliente.panel.modo_manual": "chosen by you",
   "optimizacion_cliente.panel.mods": "Mod settings",
-  "optimizacion_cliente.panel.sin_dh": "Distant Horizons is not installed: only the normal render distance is adjusted"
+  "optimizacion_cliente.panel.sin_dh": "Distant Horizons is not installed: only the normal render distance is adjusted",
+  "optimizacion_cliente.panel.recomendado": "Recommended for your PC: %s",
+  "optimizacion_cliente.panel.recomendado_tooltip": "Recommended for your PC",
+  "optimizacion_cliente.panel.coste_dh": "Enables far view: you see farther but it costs FPS"
 }

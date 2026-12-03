@@ -2,7 +2,6 @@ package com.optimizacion.cliente;
 
 import com.mojang.logging.LogUtils;
 import com.optimizacion.cliente.calidad.AutoAjusteCliente;
-import com.optimizacion.cliente.calidad.CalibracionEventos;
 import com.optimizacion.cliente.panel.PanelTecla;
 import net.minecraft.commands.Commands;
 import net.neoforged.api.distmarker.Dist;
@@ -42,10 +41,6 @@ public final class OptimizacionClienteMod {
         NeoForge.EVENT_BUS.addListener(KeybindSimplifier::onClientLoggingIn);
         NeoForge.EVENT_BUS.addListener(ZoomController::onComputeFov);
         NeoForge.EVENT_BUS.addListener(AutoAjusteCliente::onClientTick);
-        NeoForge.EVENT_BUS.addListener(CalibracionEventos::onRenderFramePost);
-        NeoForge.EVENT_BUS.addListener(CalibracionEventos::onTecla);
-        NeoForge.EVENT_BUS.addListener(CalibracionEventos::onBotonRaton);
-        NeoForge.EVENT_BUS.addListener(CalibracionEventos::onRueda);
 
         // Soporte automatico en Singleplayer cuando optimizacion_server no esta presente
         NeoForge.EVENT_BUS.addListener(this::onRegisterServerCommands);
