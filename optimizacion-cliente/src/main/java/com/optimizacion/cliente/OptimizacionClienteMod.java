@@ -26,6 +26,7 @@ public final class OptimizacionClienteMod {
 
     public OptimizacionClienteMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientOptConfig.SPEC);
+        DhWarningSilencer.installLogFilterIfNeeded();
 
         modEventBus.addListener(this::onLoadComplete);
         modEventBus.addListener(ZoomController::onRegisterKeyMappings);

@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -34,6 +35,9 @@ public final class ChunkyDhBridge {
     private volatile double smoothedMspt = 0.0;
     private int tickCounter = 0;
 
+    private final BooleanSupplier chunkyLoadedCheck;
+    private final BooleanSupplier dhLoadedCheck;
+
     // Cache de reflexion para evitar lookups repetidos cada tick.
     private volatile Method chunkyGetMethod;
     private volatile Method chunkyGetApiMethod;
@@ -43,12 +47,26 @@ public final class ChunkyDhBridge {
     private volatile Method apiContinueTaskMethod;
     private volatile Method apiCancelTaskMethod;
 
+    public ChunkyDhBridge() {
+        this(() -> isModLoaded("chunky"), () -> isModLoaded("distanthorizons"));
+    }
+
+    ChunkyDhBridge(BooleanSupplier chunkyLoadedCheck, BooleanSupplier dhLoadedCheck) {
+        this.chunkyLoadedCheck = chunkyLoadedCheck;
+        this.dhLoadedCheck = dhLoadedCheck;
+    }
+
+    private static boolean isModLoaded(String modId) {
+        ModList modList = ModList.get();
+        return modList != null && modList.isLoaded(modId);
+    }
+
     public boolean isChunkyLoaded() {
-        return ModList.get().isLoaded("chunky");
+        return chunkyLoadedCheck.getAsBoolean();
     }
 
     public boolean isDistantHorizonsLoaded() {
-        return ModList.get().isLoaded("distanthorizons");
+        return dhLoadedCheck.getAsBoolean();
     }
 
     public void onServerStarted() {
@@ -65,7 +83,7 @@ public final class ChunkyDhBridge {
         lastTickStartNanos = 0L;
         smoothedMspt = 0.0;
         tickCounter = 0;
-        coordinateChunkyDhCached = ServerOptConfig.COORDINATE_CHUNKY_DH.get();
+        coordinateChunkyDhCached = shouldCoordinateChunkyDh();
         ensureChunkyListeners();
     }
 
@@ -105,7 +123,7 @@ public final class ChunkyDhBridge {
                 return BridgeResult.error("Ya hay una pregeneracion activa en " + dimensionId + ". Usa /opt status o /opt stop.");
             }
 
-            boolean coordinate = ServerOptConfig.COORDINATE_CHUNKY_DH.get();
+            boolean coordinate = shouldCoordinateChunkyDh();
             coordinateChunkyDhCached = coordinate;
             synchronized (stateLock) {
                 if (coordinate) {
@@ -193,7 +211,7 @@ public final class ChunkyDhBridge {
             return BridgeResult.error("ChunkyAPI no disponible.");
         }
         try {
-            boolean coordinate = ServerOptConfig.COORDINATE_CHUNKY_DH.get();
+            boolean coordinate = shouldCoordinateChunkyDh();
             coordinateChunkyDhCached = coordinate;
             synchronized (stateLock) {
                 if (coordinate) {
@@ -217,6 +235,12 @@ public final class ChunkyDhBridge {
             }
             return BridgeResult.error("No hay tarea pausada para reanudar en " + dimensionId + ".");
         } catch (ReflectiveOperationException ex) {
+            synchronized (stateLock) {
+                activeChunkyWorlds.remove(dimensionId);
+                if (activeChunkyWorlds.isEmpty()) {
+                    restoreDhWorldGenLocked();
+                }
+            }
             return BridgeResult.error("Error reanudando Chunky: " + ex.getMessage());
         }
     }
@@ -268,13 +292,15 @@ public final class ChunkyDhBridge {
         if (tickCounter % 20 != 0) {
             return;
         }
-        coordinateChunkyDhCached = ServerOptConfig.COORDINATE_CHUNKY_DH.get();
+        coordinateChunkyDhCached = shouldCoordinateChunkyDh();
         ensureChunkyListeners();
         if (!isChunkyLoaded()) {
             return;
         }
 
         Set<String> trackedCopy;
+        boolean pausedSnapshot;
+        String pausedWorldSnapshot;
         synchronized (stateLock) {
             if (activeChunkyWorlds.isEmpty()) {
                 return;
@@ -283,6 +309,8 @@ public final class ChunkyDhBridge {
                 pauseDhWorldGenLocked();
             }
             trackedCopy = new HashSet<>(activeChunkyWorlds);
+            pausedSnapshot = autoPausedByMspt;
+            pausedWorldSnapshot = autoPausedWorld;
         }
 
         Object api = getChunkyApi();
@@ -291,9 +319,9 @@ public final class ChunkyDhBridge {
         }
 
         double mspt = smoothedMspt;
-        double pauseThreshold = ServerOptConfig.PAUSE_MSPT_THRESHOLD.get();
-        double resumeThreshold = Math.min(ServerOptConfig.RESUME_MSPT_THRESHOLD.get(), pauseThreshold - 5.0);
-        boolean autoThrottle = ServerOptConfig.AUTO_THROTTLE_PREGEN.get();
+        double pauseThreshold = getPauseMsptThreshold();
+        double resumeThreshold = Math.min(getResumeMsptThreshold(), pauseThreshold - 5.0);
+        boolean autoThrottle = isAutoThrottleEnabled();
 
         try {
             String runningWorld = null;
@@ -301,11 +329,14 @@ public final class ChunkyDhBridge {
                 boolean running = isChunkyRunning(api, world);
                 if (running) {
                     runningWorld = world;
-                } else if (!autoPausedByMspt || !world.equals(autoPausedWorld)) {
+                } else {
                     synchronized (stateLock) {
-                        activeChunkyWorlds.remove(world);
-                        if (activeChunkyWorlds.isEmpty()) {
-                            restoreDhWorldGenLocked();
+                        boolean keepForMsptPause = autoPausedByMspt && world.equals(autoPausedWorld);
+                        if (!keepForMsptPause) {
+                            activeChunkyWorlds.remove(world);
+                            if (activeChunkyWorlds.isEmpty()) {
+                                restoreDhWorldGenLocked();
+                            }
                         }
                     }
                 }
@@ -315,7 +346,7 @@ public final class ChunkyDhBridge {
                 return;
             }
 
-            if (!autoPausedByMspt && runningWorld != null && mspt > pauseThreshold) {
+            if (!pausedSnapshot && runningWorld != null && mspt > pauseThreshold) {
                 // Marcar la pausa antes de invocar Chunky para evitar carrera con GenerationCompleteEvent asincrono.
                 synchronized (stateLock) {
                     autoPausedByMspt = true;
@@ -337,24 +368,25 @@ public final class ChunkyDhBridge {
                         }
                     }
                 }
-            } else if (autoPausedByMspt && autoPausedWorld != null && mspt < resumeThreshold) {
-                String worldToResume = autoPausedWorld;
+            } else if (pausedSnapshot && pausedWorldSnapshot != null && mspt < resumeThreshold) {
                 // Esperar si el hilo de Chunky aun esta cerrando la tarea tras pauseTask().
-                if (!isChunkyRunning(api, worldToResume)) {
-                    boolean resumed = Boolean.TRUE.equals(apiContinueTaskMethod.invoke(api, worldToResume));
+                if (!isChunkyRunning(api, pausedWorldSnapshot)) {
+                    boolean resumed = Boolean.TRUE.equals(apiContinueTaskMethod.invoke(api, pausedWorldSnapshot));
                     synchronized (stateLock) {
-                        autoPausedByMspt = false;
-                        autoPausedWorld = null;
+                        if (pausedWorldSnapshot.equals(autoPausedWorld)) {
+                            autoPausedByMspt = false;
+                            autoPausedWorld = null;
+                        }
                         if (!resumed) {
                             // La tarea pausada fue cancelada externamente mientras estaba en pausa por MSPT.
-                            activeChunkyWorlds.remove(worldToResume);
+                            activeChunkyWorlds.remove(pausedWorldSnapshot);
                             if (activeChunkyWorlds.isEmpty()) {
                                 restoreDhWorldGenLocked();
                             }
                         }
                     }
                     if (resumed) {
-                        LOGGER.info("Pregeneracion en {} reanudada automaticamente tras estabilizar MSPT ({} ms)", worldToResume, String.format("%.1f", mspt));
+                        LOGGER.info("Pregeneracion en {} reanudada automaticamente tras estabilizar MSPT ({} ms)", pausedWorldSnapshot, String.format("%.1f", mspt));
                     }
                 }
             }
@@ -429,10 +461,13 @@ public final class ChunkyDhBridge {
                     String reason = readEventReason(event);
                     boolean completed;
                     synchronized (stateLock) {
+                        completed = "COMPLETED".equals(reason)
+                                || ("UNKNOWN".equals(reason) && Boolean.TRUE.equals(lastCompleteByWorld.get(world)));
                         boolean isOurMsptPause = autoPausedByMspt && world.equals(autoPausedWorld);
-                        if (("PAUSED".equals(reason) || "UNKNOWN".equals(reason)) && isOurMsptPause) {
+                        if (!completed && ("PAUSED".equals(reason) || "UNKNOWN".equals(reason)) && isOurMsptPause) {
                             return;
                         }
+                        lastCompleteByWorld.remove(world);
                         if (world.equals(autoPausedWorld)) {
                             autoPausedByMspt = false;
                             autoPausedWorld = null;
@@ -441,8 +476,6 @@ public final class ChunkyDhBridge {
                         if (activeChunkyWorlds.isEmpty()) {
                             restoreDhWorldGenLocked();
                         }
-                        completed = "COMPLETED".equals(reason)
-                                || ("UNKNOWN".equals(reason) && Boolean.TRUE.equals(lastCompleteByWorld.get(world)));
                     }
                     if (completed) {
                         lastProgressByWorld.put(world, 100.0f);
@@ -478,12 +511,17 @@ public final class ChunkyDhBridge {
             }
             Object api = chunkyGetApiMethod.invoke(chunky);
             if (api != null && apiIsRunningMethod == null) {
-                Class<?> apiIface = Class.forName("org.popcraft.chunky.api.ChunkyAPI");
-                apiIsRunningMethod = apiIface.getMethod("isRunning", String.class);
-                apiStartTaskMethod = apiIface.getMethod("startTask", String.class, String.class, double.class, double.class, double.class, double.class, String.class);
-                apiPauseTaskMethod = apiIface.getMethod("pauseTask", String.class);
-                apiContinueTaskMethod = apiIface.getMethod("continueTask", String.class);
-                apiCancelTaskMethod = apiIface.getMethod("cancelTask", String.class);
+                synchronized (stateLock) {
+                    if (apiIsRunningMethod == null) {
+                        Class<?> apiIface = Class.forName("org.popcraft.chunky.api.ChunkyAPI");
+                        apiStartTaskMethod = apiIface.getMethod("startTask", String.class, String.class, double.class, double.class, double.class, double.class, String.class);
+                        apiPauseTaskMethod = apiIface.getMethod("pauseTask", String.class);
+                        apiContinueTaskMethod = apiIface.getMethod("continueTask", String.class);
+                        apiCancelTaskMethod = apiIface.getMethod("cancelTask", String.class);
+                        // Publicar apiIsRunningMethod al final para garantizar visibilidad de todos los Method.
+                        apiIsRunningMethod = apiIface.getMethod("isRunning", String.class);
+                    }
+                }
             }
             return api;
         } catch (Throwable t) {
@@ -548,7 +586,7 @@ public final class ChunkyDhBridge {
     private void restoreDhWorldGenLocked() {
         Boolean previous = previousGlobalDhWorldGen;
         previousGlobalDhWorldGen = null;
-        if (previous == null || !isDistantHorizonsLoaded()) {
+        if (!Boolean.TRUE.equals(previous) || !isDistantHorizonsLoaded()) {
             return;
         }
         Object configValue = getDhWorldGenConfigValue();
@@ -556,9 +594,18 @@ public final class ChunkyDhBridge {
             return;
         }
         try {
-            setDhConfigValue(configValue, previous);
+            clearDhConfigValue(configValue);
         } catch (ReflectiveOperationException ex) {
             LOGGER.debug("No se pudo restaurar la generacion distante de DH", ex);
+        }
+    }
+
+    private static void clearDhConfigValue(Object configValue) throws ReflectiveOperationException {
+        Class<?> iface = Class.forName("com.seibel.distanthorizons.api.interfaces.config.IDhApiConfigValue");
+        try {
+            iface.getMethod("clearValue").invoke(configValue);
+        } catch (NoSuchMethodException fallback) {
+            setDhConfigValue(configValue, Boolean.TRUE);
         }
     }
 
@@ -608,6 +655,22 @@ public final class ChunkyDhBridge {
             LOGGER.debug("La configuracion API de Distant Horizons aun no esta disponible", t);
             return null;
         }
+    }
+
+    private static boolean shouldCoordinateChunkyDh() {
+        return !ServerOptConfig.SPEC.isLoaded() || ServerOptConfig.COORDINATE_CHUNKY_DH.get();
+    }
+
+    private static boolean isAutoThrottleEnabled() {
+        return !ServerOptConfig.SPEC.isLoaded() || ServerOptConfig.AUTO_THROTTLE_PREGEN.get();
+    }
+
+    private static double getPauseMsptThreshold() {
+        return ServerOptConfig.SPEC.isLoaded() ? ServerOptConfig.PAUSE_MSPT_THRESHOLD.get() : 45.0;
+    }
+
+    private static double getResumeMsptThreshold() {
+        return ServerOptConfig.SPEC.isLoaded() ? ServerOptConfig.RESUME_MSPT_THRESHOLD.get() : 32.0;
     }
 
     public record BridgeResult(boolean success, String message) {

@@ -19,7 +19,9 @@ public final class ClientPerformanceManager {
     }
 
     public static void onRenderFramePre(RenderFrameEvent.Pre event) {
-        if (!ClientOptConfig.ENABLE_UNFOCUSED_FPS_FALLBACK.get() || hasConflictingFpsMod()) {
+        if (!ClientOptConfig.SPEC.isLoaded()
+                || !ClientOptConfig.ENABLE_UNFOCUSED_FPS_FALLBACK.get()
+                || hasConflictingFpsMod()) {
             return;
         }
 

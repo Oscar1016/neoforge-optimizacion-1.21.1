@@ -10,6 +10,10 @@ sourceSets {
     locator {
         compileClasspath += sourceSets.main.compileClasspath
     }
+    test {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.locator.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.locator.output
+    }
 }
 
 configurations {

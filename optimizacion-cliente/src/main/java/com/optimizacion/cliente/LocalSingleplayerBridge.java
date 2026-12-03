@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -46,6 +47,10 @@ public final class LocalSingleplayerBridge {
     private volatile double smoothedMspt = 0.0;
     private int tickCounter = 0;
 
+    private final BooleanSupplier chunkyLoadedCheck;
+    private final BooleanSupplier dhLoadedCheck;
+    private final BooleanSupplier optServerLoadedCheck;
+
     private volatile Method chunkyGetMethod;
     private volatile Method chunkyGetApiMethod;
     private volatile Method apiIsRunningMethod;
@@ -54,8 +59,31 @@ public final class LocalSingleplayerBridge {
     private volatile Method apiContinueTaskMethod;
     private volatile Method apiCancelTaskMethod;
 
+    public LocalSingleplayerBridge() {
+        this(() -> isModLoaded("chunky"), () -> isModLoaded("distanthorizons"), () -> isModLoaded("optimizacion_server"));
+    }
+
+    LocalSingleplayerBridge(BooleanSupplier chunkyLoadedCheck, BooleanSupplier dhLoadedCheck, BooleanSupplier optServerLoadedCheck) {
+        this.chunkyLoadedCheck = chunkyLoadedCheck;
+        this.dhLoadedCheck = dhLoadedCheck;
+        this.optServerLoadedCheck = optServerLoadedCheck;
+    }
+
+    private static boolean isModLoaded(String modId) {
+        ModList modList = ModList.get();
+        return modList != null && modList.isLoaded(modId);
+    }
+
+    private boolean isChunkyLoaded() {
+        return chunkyLoadedCheck.getAsBoolean();
+    }
+
+    private boolean isDistantHorizonsLoaded() {
+        return dhLoadedCheck.getAsBoolean();
+    }
+
     public boolean shouldHandleLocally() {
-        return !ModList.get().isLoaded("optimizacion_server");
+        return !optServerLoadedCheck.getAsBoolean();
     }
 
     public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -129,11 +157,13 @@ public final class LocalSingleplayerBridge {
             return;
         }
         ensureChunkyListeners();
-        if (!ModList.get().isLoaded("chunky")) {
+        if (!isChunkyLoaded()) {
             return;
         }
 
         Set<String> trackedCopy;
+        boolean pausedSnapshot;
+        String pausedWorldSnapshot;
         synchronized (stateLock) {
             if (activeChunkyWorlds.isEmpty()) {
                 return;
@@ -142,6 +172,8 @@ public final class LocalSingleplayerBridge {
                 pauseDhWorldGenLocked();
             }
             trackedCopy = new HashSet<>(activeChunkyWorlds);
+            pausedSnapshot = autoPausedByMspt;
+            pausedWorldSnapshot = autoPausedWorld;
         }
 
         Object api = getChunkyApi();
@@ -149,23 +181,27 @@ public final class LocalSingleplayerBridge {
             return;
         }
 
+        double mspt = smoothedMspt;
         try {
             String runningWorld = null;
             for (String world : trackedCopy) {
                 boolean running = isChunkyRunning(api, world);
                 if (running) {
                     runningWorld = world;
-                } else if (!autoPausedByMspt || !world.equals(autoPausedWorld)) {
+                } else {
                     synchronized (stateLock) {
-                        activeChunkyWorlds.remove(world);
-                        if (activeChunkyWorlds.isEmpty()) {
-                            restoreDhWorldGenLocked();
+                        boolean keepForMsptPause = autoPausedByMspt && world.equals(autoPausedWorld);
+                        if (!keepForMsptPause) {
+                            activeChunkyWorlds.remove(world);
+                            if (activeChunkyWorlds.isEmpty()) {
+                                restoreDhWorldGenLocked();
+                            }
                         }
                     }
                 }
             }
 
-            if (!autoPausedByMspt && runningWorld != null && smoothedMspt > PAUSE_MSPT_THRESHOLD) {
+            if (!pausedSnapshot && runningWorld != null && mspt > PAUSE_MSPT_THRESHOLD) {
                 synchronized (stateLock) {
                     autoPausedByMspt = true;
                     autoPausedWorld = runningWorld;
@@ -174,7 +210,7 @@ public final class LocalSingleplayerBridge {
                 try {
                     paused = Boolean.TRUE.equals(apiPauseTaskMethod.invoke(api, runningWorld));
                     if (paused) {
-                        LOGGER.info("Pregeneracion local en {} pausada automaticamente por MSPT alto ({} ms)", runningWorld, String.format("%.1f", smoothedMspt));
+                        LOGGER.info("Pregeneracion local en {} pausada automaticamente por MSPT alto ({} ms)", runningWorld, String.format("%.1f", mspt));
                     }
                 } finally {
                     if (!paused) {
@@ -186,22 +222,23 @@ public final class LocalSingleplayerBridge {
                         }
                     }
                 }
-            } else if (autoPausedByMspt && autoPausedWorld != null && smoothedMspt < RESUME_MSPT_THRESHOLD) {
-                String worldToResume = autoPausedWorld;
-                if (!isChunkyRunning(api, worldToResume)) {
-                    boolean resumed = Boolean.TRUE.equals(apiContinueTaskMethod.invoke(api, worldToResume));
+            } else if (pausedSnapshot && pausedWorldSnapshot != null && mspt < RESUME_MSPT_THRESHOLD) {
+                if (!isChunkyRunning(api, pausedWorldSnapshot)) {
+                    boolean resumed = Boolean.TRUE.equals(apiContinueTaskMethod.invoke(api, pausedWorldSnapshot));
                     synchronized (stateLock) {
-                        autoPausedByMspt = false;
-                        autoPausedWorld = null;
+                        if (pausedWorldSnapshot.equals(autoPausedWorld)) {
+                            autoPausedByMspt = false;
+                            autoPausedWorld = null;
+                        }
                         if (!resumed) {
-                            activeChunkyWorlds.remove(worldToResume);
+                            activeChunkyWorlds.remove(pausedWorldSnapshot);
                             if (activeChunkyWorlds.isEmpty()) {
                                 restoreDhWorldGenLocked();
                             }
                         }
                     }
                     if (resumed) {
-                        LOGGER.info("Pregeneracion local en {} reanudada automaticamente ({} ms)", worldToResume, String.format("%.1f", smoothedMspt));
+                        LOGGER.info("Pregeneracion local en {} reanudada automaticamente ({} ms)", pausedWorldSnapshot, String.format("%.1f", mspt));
                     }
                 }
             }
@@ -211,7 +248,7 @@ public final class LocalSingleplayerBridge {
     }
 
     private int executePregen(CommandContext<CommandSourceStack> ctx, int radius) {
-        if (!ModList.get().isLoaded("chunky")) {
+        if (!isChunkyLoaded()) {
             ctx.getSource().sendFailure(Component.literal("[Opt] Chunky no esta instalado. Instalalo o usa la generacion integrada de DH."));
             return 0;
         }
@@ -345,6 +382,12 @@ public final class LocalSingleplayerBridge {
             ctx.getSource().sendFailure(Component.literal("[Opt] No habia tarea pausada para reanudar."));
             return 0;
         } catch (ReflectiveOperationException ex) {
+            synchronized (stateLock) {
+                activeChunkyWorlds.remove(dim);
+                if (activeChunkyWorlds.isEmpty()) {
+                    restoreDhWorldGenLocked();
+                }
+            }
             ctx.getSource().sendFailure(Component.literal("[Opt] Error reanudando: " + ex.getMessage()));
             return 0;
         }
@@ -425,7 +468,7 @@ public final class LocalSingleplayerBridge {
     }
 
     private void ensureChunkyListeners() {
-        if (listenersRegistered || !ModList.get().isLoaded("chunky")) {
+        if (listenersRegistered || !isChunkyLoaded()) {
             return;
         }
         Object api = getChunkyApi();
@@ -462,10 +505,13 @@ public final class LocalSingleplayerBridge {
                     String reason = readEventReason(event);
                     boolean completed;
                     synchronized (stateLock) {
+                        completed = "COMPLETED".equals(reason)
+                                || ("UNKNOWN".equals(reason) && Boolean.TRUE.equals(lastCompleteByWorld.get(world)));
                         boolean isOurMsptPause = autoPausedByMspt && world.equals(autoPausedWorld);
-                        if (("PAUSED".equals(reason) || "UNKNOWN".equals(reason)) && isOurMsptPause) {
+                        if (!completed && ("PAUSED".equals(reason) || "UNKNOWN".equals(reason)) && isOurMsptPause) {
                             return;
                         }
+                        lastCompleteByWorld.remove(world);
                         if (world.equals(autoPausedWorld)) {
                             autoPausedByMspt = false;
                             autoPausedWorld = null;
@@ -474,8 +520,6 @@ public final class LocalSingleplayerBridge {
                         if (activeChunkyWorlds.isEmpty()) {
                             restoreDhWorldGenLocked();
                         }
-                        completed = "COMPLETED".equals(reason)
-                                || ("UNKNOWN".equals(reason) && Boolean.TRUE.equals(lastCompleteByWorld.get(world)));
                     }
                     if (completed) {
                         lastProgressByWorld.put(world, 100.0f);
@@ -496,7 +540,7 @@ public final class LocalSingleplayerBridge {
     }
 
     private Object getChunkyApi() {
-        if (!ModList.get().isLoaded("chunky")) {
+        if (!isChunkyLoaded()) {
             return null;
         }
         try {
@@ -513,12 +557,17 @@ public final class LocalSingleplayerBridge {
             }
             Object api = chunkyGetApiMethod.invoke(chunky);
             if (api != null && apiIsRunningMethod == null) {
-                Class<?> apiIface = Class.forName("org.popcraft.chunky.api.ChunkyAPI");
-                apiIsRunningMethod = apiIface.getMethod("isRunning", String.class);
-                apiStartTaskMethod = apiIface.getMethod("startTask", String.class, String.class, double.class, double.class, double.class, double.class, String.class);
-                apiPauseTaskMethod = apiIface.getMethod("pauseTask", String.class);
-                apiContinueTaskMethod = apiIface.getMethod("continueTask", String.class);
-                apiCancelTaskMethod = apiIface.getMethod("cancelTask", String.class);
+                synchronized (stateLock) {
+                    if (apiIsRunningMethod == null) {
+                        Class<?> apiIface = Class.forName("org.popcraft.chunky.api.ChunkyAPI");
+                        apiStartTaskMethod = apiIface.getMethod("startTask", String.class, String.class, double.class, double.class, double.class, double.class, String.class);
+                        apiPauseTaskMethod = apiIface.getMethod("pauseTask", String.class);
+                        apiContinueTaskMethod = apiIface.getMethod("continueTask", String.class);
+                        apiCancelTaskMethod = apiIface.getMethod("cancelTask", String.class);
+                        // Publicar apiIsRunningMethod al final para garantizar visibilidad de todos los Method.
+                        apiIsRunningMethod = apiIface.getMethod("isRunning", String.class);
+                    }
+                }
             }
             return api;
         } catch (Throwable t) {
@@ -555,7 +604,7 @@ public final class LocalSingleplayerBridge {
     }
 
     private void pauseDhWorldGenLocked() {
-        if (!ModList.get().isLoaded("distanthorizons")) {
+        if (!isDistantHorizonsLoaded()) {
             return;
         }
         Object configValue = getDhWorldGenConfigValue();
@@ -579,7 +628,7 @@ public final class LocalSingleplayerBridge {
     private void restoreDhWorldGenLocked() {
         Boolean previous = previousGlobalDhWorldGen;
         previousGlobalDhWorldGen = null;
-        if (previous == null || !ModList.get().isLoaded("distanthorizons")) {
+        if (!Boolean.TRUE.equals(previous) || !isDistantHorizonsLoaded()) {
             return;
         }
         Object configValue = getDhWorldGenConfigValue();
@@ -587,9 +636,18 @@ public final class LocalSingleplayerBridge {
             return;
         }
         try {
-            setDhConfigValue(configValue, previous);
+            clearDhConfigValue(configValue);
         } catch (ReflectiveOperationException ex) {
             LOGGER.debug("No se pudo restaurar la generacion distante de DH en local", ex);
+        }
+    }
+
+    private static void clearDhConfigValue(Object configValue) throws ReflectiveOperationException {
+        Class<?> iface = Class.forName("com.seibel.distanthorizons.api.interfaces.config.IDhApiConfigValue");
+        try {
+            iface.getMethod("clearValue").invoke(configValue);
+        } catch (NoSuchMethodException fallback) {
+            setDhConfigValue(configValue, Boolean.TRUE);
         }
     }
 

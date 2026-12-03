@@ -37,7 +37,9 @@ public final class DistantEntityOptimizer {
     }
 
     public static void onEntityTickPre(EntityTickEvent.Pre event) {
-        if (!ServerOptConfig.ENABLE_DISTANT_MOB_THROTTLE.get() || hasConflictingTickMod()) {
+        if (!ServerOptConfig.SPEC.isLoaded()
+                || !ServerOptConfig.ENABLE_DISTANT_MOB_THROTTLE.get()
+                || hasConflictingTickMod()) {
             return;
         }
 

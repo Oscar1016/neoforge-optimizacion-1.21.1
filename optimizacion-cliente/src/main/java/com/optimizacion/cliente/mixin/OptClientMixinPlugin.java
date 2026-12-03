@@ -36,7 +36,7 @@ public final class OptClientMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".DhChunkyStartupMixin")) {
             return hasDh && hasChunky && !hasOptServer;
         }
-        if (mixinClassName.endsWith(".DhStartupWarningsMixin") || mixinClassName.endsWith(".DhLoggerWarningsMixin")) {
+        if (mixinClassName.endsWith(".DhStartupWarningsMixin")) {
             return hasDh && !hasOptServer;
         }
         if (mixinClassName.endsWith(".DhClientWarningsMixin")) {

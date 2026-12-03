@@ -23,6 +23,7 @@ public final class OptimizacionServerMod {
 
     public OptimizacionServerMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerOptConfig.SPEC);
+        DhWarningSilencer.installLogFilterIfNeeded();
 
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(this::onServerStarted);

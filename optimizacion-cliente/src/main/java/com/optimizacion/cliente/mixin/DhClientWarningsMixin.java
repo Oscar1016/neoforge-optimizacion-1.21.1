@@ -29,4 +29,11 @@ public abstract class DhClientWarningsMixin {
             ci.cancel();
         }
     }
+
+    @Inject(method = "queueFastChatMessage", at = @At("HEAD"), cancellable = true, remap = false)
+    private void optimizacion$filterFastChatWarnings(String message, CallbackInfo ci) {
+        if (DhWarningSilencer.shouldSuppressWarningMessage(message)) {
+            ci.cancel();
+        }
+    }
 }

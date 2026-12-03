@@ -34,7 +34,7 @@ public final class OptServerMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".DhChunkyStartupMixin")) {
             return hasDh && hasChunky;
         }
-        if (mixinClassName.endsWith(".DhStartupWarningsMixin") || mixinClassName.endsWith(".DhLoggerWarningsMixin")) {
+        if (mixinClassName.endsWith(".DhStartupWarningsMixin")) {
             return hasDh;
         }
         if (mixinClassName.endsWith(".AllTheLeaksMemoryWarningMixin")) {

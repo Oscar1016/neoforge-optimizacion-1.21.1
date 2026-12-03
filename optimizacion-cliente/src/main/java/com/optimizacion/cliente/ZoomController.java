@@ -88,6 +88,8 @@ public final class ZoomController {
     }
 
     private static boolean isZoomActiveAllowed() {
-        return ClientOptConfig.ENABLE_ZOOM.get() && !isExternalZoomModLoaded();
+        return ClientOptConfig.SPEC.isLoaded()
+                && ClientOptConfig.ENABLE_ZOOM.get()
+                && !isExternalZoomModLoaded();
     }
 }

@@ -33,7 +33,7 @@ public final class ControlsScreenCleaner {
     }
 
     public static void onScreenInitPost(ScreenEvent.Init.Post event) {
-        if (hasConflictingControlsMod()) {
+        if (!ClientOptConfig.SPEC.isLoaded() || hasConflictingControlsMod()) {
             return;
         }
         if (!(event.getScreen() instanceof KeyBindsScreen screen)) {

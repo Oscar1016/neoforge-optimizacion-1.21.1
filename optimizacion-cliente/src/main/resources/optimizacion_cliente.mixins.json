@@ -7,7 +7,6 @@
   "mixins": [
     "DhChunkyStartupMixin",
     "DhStartupWarningsMixin",
-    "DhLoggerWarningsMixin",
     "AllTheLeaksMemoryWarningMixin"
   ],
   "client": [

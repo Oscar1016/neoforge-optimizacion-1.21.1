@@ -58,9 +58,10 @@ public final class OptClientCommands {
                                 .then(Commands.literal("off").executes(ctx -> setHideUnbound(ctx.getSource(), false))))
                         .then(Commands.literal("estado").executes(ctx -> {
                             KeybindSimplifier.CleanSummary summary = KeybindSimplifier.getSummary();
+                            boolean hiddenInUi = ClientOptConfig.SPEC.isLoaded() && ClientOptConfig.HIDE_UNBOUND_CONTROLS_IN_UI.get();
                             return send(ctx.getSource(), "Teclas activas: " + summary.keptCount()
                                     + " | Sin asignar: " + summary.unboundCount()
-                                    + " | Ocultas en menu: " + (ClientOptConfig.HIDE_UNBOUND_CONTROLS_IN_UI.get() ? "SI" : "NO"));
+                                    + " | Ocultas en menu: " + (hiddenInUi ? "SI" : "NO"));
                         })))
                 .then(Commands.literal("estado").executes(ctx -> {
                     StringBuilder detected = new StringBuilder();
@@ -79,6 +80,9 @@ public final class OptClientCommands {
     }
 
     private static int setHideUnbound(CommandSourceStack source, boolean hide) {
+        if (!ClientOptConfig.SPEC.isLoaded()) {
+            return send(source, "La configuracion del cliente aun no esta cargada.");
+        }
         ClientOptConfig.HIDE_UNBOUND_CONTROLS_IN_UI.set(hide);
         ClientOptConfig.saveIfLoaded();
         return send(source, hide
