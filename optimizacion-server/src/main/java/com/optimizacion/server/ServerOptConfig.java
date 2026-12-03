@@ -91,7 +91,7 @@ public final class ServerOptConfig {
 
         builder.push("puente_dh");
         SILENCE_UNNECESSARY_WARNINGS = builder
-                .comment("Oculta avisos informativos o alarmistas innecesarios de Distant Horizons (GC, C2ME, Chunky ya coordinado) y AllTheLeaks en consola/chat.")
+                .comment("Oculta avisos informativos o alarmistas innecesarios de Distant Horizons (GC, C2ME, memoria) y AllTheLeaks en consola/chat.")
                 .define("silenciarAvisosInnecesarios", true);
         GENERATION_MODE_PREVIOUS = builder
                 .comment("Uso interno")

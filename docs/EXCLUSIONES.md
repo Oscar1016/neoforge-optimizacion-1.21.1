@@ -7,7 +7,7 @@ Este proyecto está pensado para ser **plug and play** incluso si lo mezclas con
 ## 1. Auto-detección de mods repetidos o alternativos
 
 Al arrancar, el paquete comprueba tu carpeta `mods/` y aplica estas reglas automáticas:
-* **Mod repetido en `mods/`:** Si añades manualmente una versión distinta de cualquier mod incluido (`Sodium`, `Iris`, `Distant Horizons`, `Chunky`, `Lithium`, `FerriteCore`, `ModernFix`, etc.), se omite la versión integrada y se usa la tuya.
+* **Mod repetido en `mods/`:** Si añades manualmente una versión distinta de cualquier mod incluido (`Sodium`, `Iris`, `Distant Horizons`, `Lithium`, `FerriteCore`, `ModernFix`, etc.), se omite la versión integrada y se usa la tuya.
 * **Alternativas gráficas (`Embeddium` / `Oculus`):** Si usas `Embeddium`, `Rubidium` u `Oculus`, el mod omite automáticamente `Sodium` e `Iris` para que no haya crash al iniciar.
 * **Paquete de cliente puesto en servidor:** Si metes `optimizacion-cliente` en un servidor dedicado, omite los mods visuales de cliente y mantiene solo la parte segura para servidor.
 * **`zfastnoise` excluido de serie:** Se dejó fuera del paquete todo-en-uno porque suele alterar o romper la generación de dimensiones personalizadas en otros mods.

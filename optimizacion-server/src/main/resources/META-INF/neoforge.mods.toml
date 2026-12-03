@@ -9,7 +9,7 @@ displayName = "Optimizacion Server"
 authors = "${mod_authors}"
 description = '''
 Mod de optimizacion de servidor para NeoForge 1.21.1.
-Coordina Chunky + Distant Horizons sin conflictos, corrige el crash de arranque DH+Chunky, simplifica comandos (/opt) y optimiza entidades lejanas y MSPT de forma segura con otros mods.
+Corrige el crash de arranque DH+Chunky si Chunky se instala aparte, ajusta los hilos de Distant Horizons al procesador, simplifica comandos (/opt) y optimiza entidades lejanas y MSPT de forma segura con otros mods.
 '''
 
 [[mixins]]
