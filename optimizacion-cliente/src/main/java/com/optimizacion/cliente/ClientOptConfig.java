@@ -25,6 +25,12 @@ public final class ClientOptConfig {
 
     public static final ModConfigSpec.ConfigValue<String> GENERATION_MODE_PREVIOUS;
 
+    public static final ModConfigSpec.IntValue AUTO_AJUSTE_VERSION;
+    public static final ModConfigSpec.ConfigValue<String> HUELLA_HARDWARE;
+    public static final ModConfigSpec.ConfigValue<String> NIVEL_ACTUAL;
+    public static final ModConfigSpec.BooleanValue CALIBRANDO;
+    public static final ModConfigSpec.BooleanValue NIVEL_MANUAL;
+
     public static final ModConfigSpec.BooleanValue ENABLE_ZOOM;
     public static final ModConfigSpec.DoubleValue ZOOM_DEFAULT_FACTOR;
     public static final ModConfigSpec.BooleanValue ZOOM_SMOOTH_CAMERA;
@@ -172,6 +178,24 @@ public final class ClientOptConfig {
         GENERATION_MODE_PREVIOUS = builder
                 .comment("Uso interno")
                 .define("modoGeneracionPrevio", "");
+        builder.pop();
+
+        builder.push("calidad_automatica");
+        AUTO_AJUSTE_VERSION = builder
+                .comment("Uso interno")
+                .defineInRange("autoAjusteVersion", 0, 0, Integer.MAX_VALUE);
+        HUELLA_HARDWARE = builder
+                .comment("Uso interno")
+                .define("huellaHardware", "");
+        NIVEL_ACTUAL = builder
+                .comment("Uso interno")
+                .define("nivelActual", "");
+        CALIBRANDO = builder
+                .comment("Uso interno")
+                .define("calibrando", false);
+        NIVEL_MANUAL = builder
+                .comment("Uso interno")
+                .define("nivelManual", false);
         builder.pop();
 
         builder.push("zoom");
