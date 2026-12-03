@@ -24,7 +24,7 @@ En lugar de tener 20 o 30 archivos sueltos en tu carpeta `mods/`, el proyecto se
 
 ### 2. Distant Horizons y Chunky
 - **Chunky ya no viene incluido** en ninguno de los dos archivos. Si lo instalas aparte, el mod lo respeta y **corrige el crash de arranque** entre `Distant Horizons` y `Chunky` al cargar el mundo.
-- **Pregeneración:** el comando `/opt pregen` se describe en la sección de comandos más abajo.
+- **Pregeneración:** el comando `/opt pregen` es solo de servidor dedicado y se describe en la sección de comandos más abajo. En Un jugador, Distant Horizons genera la vista lejana solo.
 
 ### 3. Protección de granjas y mods externos en servidor
 - **Granjas intactas:** Utiliza `Lithium` sin alterar las mecánicas vanilla de redstone, tolvas, pistones, cultivos o spawners, y `Clumps` para agrupar orbes de experiencia y evitar lag en granjas de XP.
@@ -52,7 +52,7 @@ En lugar de tener 20 o 30 archivos sueltos en tu carpeta `mods/`, el proyecto se
 ## Todos los comandos y para qué sirven
 
 ### Comandos de mundo y servidor (`/opt`)
-Funcionan en **servidor dedicado** (con permisos de operador) y automáticamente en **Un jugador** (para el dueño del mundo):
+`/opt pregen` y `/opt stop` funcionan solo en **servidor dedicado** (con permisos de operador). En **Un jugador** solo existe `/opt status`, porque Distant Horizons genera la vista lejana solo mientras juegas:
 
 | Comando | Para qué sirve |
 | :--- | :--- |

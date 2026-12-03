@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.optimizacion.cliente.ClientOptConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import org.slf4j.Logger;
 
@@ -24,7 +25,25 @@ public final class CalibracionEventos {
     private static long tiempoValido;
     private static long frames;
 
+    private static final long INACTIVIDAD_NS = 30L * SEGUNDO_NS;
+
+    private static volatile long ultimaEntradaNs = System.nanoTime();
+    private static double ultimoRatonX;
+    private static double ultimoRatonY;
+
     private CalibracionEventos() {
+    }
+
+    public static void onTecla(InputEvent.Key event) {
+        ultimaEntradaNs = System.nanoTime();
+    }
+
+    public static void onBotonRaton(InputEvent.MouseButton.Pre event) {
+        ultimaEntradaNs = System.nanoTime();
+    }
+
+    public static void onRueda(InputEvent.MouseScrollingEvent event) {
+        ultimaEntradaNs = System.nanoTime();
     }
 
     public static void onRenderFramePost(RenderFrameEvent.Post event) {
@@ -51,7 +70,16 @@ public final class CalibracionEventos {
             if (ahora - inicioCalentamiento < CALENTAMIENTO_NS) {
                 return;
             }
-            if (!mc.isWindowActive() || mc.screen != null || mc.isPaused()) {
+            double mx = mc.mouseHandler.xpos();
+            double my = mc.mouseHandler.ypos();
+            if (mx != ultimoRatonX || my != ultimoRatonY) {
+                ultimoRatonX = mx;
+                ultimoRatonY = my;
+                ultimaEntradaNs = ahora;
+            }
+            // Dynamic FPS baja los FPS con el jugador inactivo: esos frames no cuentan
+            if (!mc.isWindowActive() || mc.screen != null || mc.isPaused()
+                    || ahora - ultimaEntradaNs > INACTIVIDAD_NS) {
                 ultimoFrame = 0;
                 return;
             }
@@ -84,8 +112,14 @@ public final class CalibracionEventos {
     }
 
     private static void cerrarVentana(Minecraft mc, double fpsMedio, long ahora) {
+        // Releer la config real (no la cache): el jugador pudo cambiar el nivel desde el panel
+        if (!ClientOptConfig.CALIBRANDO.get() || ClientOptConfig.NIVEL_MANUAL.get()) {
+            activo = false;
+            return;
+        }
         NivelCalidad actual = NivelCalidad.desdeNombre(ClientOptConfig.NIVEL_ACTUAL.get());
-        if (actual == null) {
+        if (actual == null || !AutoAjusteCliente.dhSinTocar(actual)) {
+            // DH tocado a mano (o nivel desconocido): dejar de calibrar
             ClientOptConfig.CALIBRANDO.set(false);
             ClientOptConfig.saveIfLoaded();
             activo = false;

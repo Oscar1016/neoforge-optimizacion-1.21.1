@@ -76,10 +76,10 @@ Para el servidor: el usuario eligió **"solo DH, sin Chunky"** frente a Voxy (po
 | DH `qualityPresetSetting` | LOW | MEDIUM | HIGH |
 | DH `lodChunkRenderDistanceRadius` | 64 | 128 | 256 |
 | DH `threadPresetSetting` | LOW_IMPACT | BALANCED | BALANCED |
-| DH SSAO / antialiasing | off / off | on / off | on / on |
-| DH `vanillaFadeMode` | SINGLE_PASS | SINGLE_PASS | DOUBLE_PASS |
 | Distancia vanilla (solo si es mayor) | 8 | 10 | 12 |
 | Distancia de simulación (solo si es mayor) | 8 | 10 | 12 |
+
+SSAO, antialiasing y `vanillaFadeMode` los decide el preset de calidad de DH (DH los reaplica al cambiar de preset, por eso no se escriben a mano).
 
 Los valores exactos que fija cada `qualityPreset` de DH los aplica DH; nosotros solo sobrescribimos lo de la tabla. Las cifras son el punto de partida y se calibran con las pruebas del usuario (ver §9).
 

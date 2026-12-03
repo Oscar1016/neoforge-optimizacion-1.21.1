@@ -67,6 +67,15 @@ class AutoAjusteClienteTest {
     }
 
     @Test
+    void normalizarHuellaQuitaDetallesDeDriver() {
+        assertEquals("AMD Radeon RX 6600", AutoAjusteCliente.normalizarHuella(
+                "AMD Radeon RX 6600 (radeonsi, navi23, LLVM 15.0.7, DRM 3.49, 6.1.0)"));
+        assertEquals("NVIDIA GeForce RTX 3060", AutoAjusteCliente.normalizarHuella("NVIDIA GeForce RTX 3060/PCIe/SSE2"));
+        assertEquals("Intel(R) UHD Graphics", AutoAjusteCliente.normalizarHuella("Intel(R) UHD Graphics"));
+        assertEquals("", AutoAjusteCliente.normalizarHuella(null));
+    }
+
+    @Test
     void ajusteManualDelUsuarioSeRespeta() {
         Config.Client.Advanced.Graphics.Quality.lodChunkRenderDistanceRadius.set(96);
         assertFalse(AutoAjusteCliente.dhSinTocar(NivelCalidad.BAJO));

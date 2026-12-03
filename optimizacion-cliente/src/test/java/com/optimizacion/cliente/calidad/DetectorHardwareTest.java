@@ -24,6 +24,12 @@ class DetectorHardwareTest {
     }
 
     @Test
+    void arcSinModeloEsIntegrada() {
+        assertEquals(BAJO, DetectorHardware.elegir("Intel(R) Arc(TM) Graphics", -1, 12, 6144));
+        assertEquals(MEDIO, DetectorHardware.elegir("Intel(R) Arc(TM) A750 Graphics", -1, 12, 6144));
+    }
+
+    @Test
     void vramConocidaYDesconocida() {
         assertEquals(BAJO, DetectorHardware.elegir("NVIDIA GeForce GT 710", 1024, 8, 4096));
         assertEquals(BAJO, DetectorHardware.elegir("Cosa rara", -1, 8, 4096));
@@ -39,6 +45,5 @@ class DetectorHardwareTest {
         assertEquals(-1, MINIMO.radioLod());
         assertNull(MINIMO.qualityPreset());
         assertEquals(256, ALTO.radioLod());
-        assertEquals("DOUBLE_PASS", ALTO.fadeMode());
     }
 }

@@ -20,6 +20,8 @@ public final class DhPregenBridge {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String WORLD_GEN = "Common$WorldGenerator";
     private static final String CAMPO_MODO = "chunkGeneratorMode";
+    private static final String SOLO_DEDICADO = "La pregeneracion de Distant Horizons solo funciona en servidor dedicado. "
+            + "En Un jugador DH genera la vista lejana solo mientras juegas.";
     private static final int RADIO_MIN = 128;
     private static final int RADIO_MAX = 30000;
 
@@ -50,6 +52,9 @@ public final class DhPregenBridge {
 
     public BridgeResult iniciar(CommandSourceStack source, int radioBloques, boolean reales) {
         MinecraftServer server = source.getServer();
+        if (!server.isDedicatedServer()) {
+            return new BridgeResult(false, SOLO_DEDICADO);
+        }
         if (!existeComandoPregen(server)) {
             return new BridgeResult(false, "Tu Distant Horizons no tiene pregeneracion; actualizalo.");
         }
@@ -88,6 +93,9 @@ public final class DhPregenBridge {
 
     public BridgeResult parar(CommandSourceStack source) {
         MinecraftServer server = source.getServer();
+        if (!server.isDedicatedServer()) {
+            return new BridgeResult(false, SOLO_DEDICADO);
+        }
         if (!existeComandoPregen(server)) {
             return new BridgeResult(false, "Tu Distant Horizons no tiene pregeneracion; actualizalo.");
         }
@@ -104,6 +112,9 @@ public final class DhPregenBridge {
                 medidor.tps(), medidor.msptSuavizado(), usadaMb, maxMb);
         source.sendSuccess(() -> Component.literal(msg), false);
         MinecraftServer server = source.getServer();
+        if (!server.isDedicatedServer()) {
+            return;
+        }
         if (existeComandoPregen(server)) {
             server.getCommands().performPrefixedCommand(source.withPermission(4), "dh pregen status");
         } else {
@@ -157,6 +168,9 @@ public final class DhPregenBridge {
         if (futuro == null) {
             if (reintentar) {
                 server.execute(() -> vigilarFin(server, false));
+            } else {
+                // Sin futuro tras el reintento: no dejar INTERNAL_SERVER activo
+                restaurarGuardado();
             }
             return;
         }

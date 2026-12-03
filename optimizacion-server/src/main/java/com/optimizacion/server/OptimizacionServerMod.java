@@ -50,7 +50,7 @@ public final class OptimizacionServerMod {
 
     private void onServerStarted(ServerStartedEvent event) {
         bridge.alArrancarServidor();
-        if (ServerOptConfig.SPEC.isLoaded()) {
+        if (event.getServer().isDedicatedServer() && ServerOptConfig.SPEC.isLoaded()) {
             int hilosCpu = Runtime.getRuntime().availableProcessors();
             if (AutoAjusteServidor.aplicarSiProcede(ServerOptConfig.AUTO_AJUSTE_APLICADO.get(), hilosCpu)) {
                 ServerOptConfig.AUTO_AJUSTE_APLICADO.set(true);

@@ -7,7 +7,15 @@ import java.util.regex.Pattern;
 public final class DetectorHardware {
     private static final Pattern RADEON_MOVIL = Pattern.compile("radeon\\s*(?:\\(tm\\)\\s*)?[678]\\d0m");
 
+    private static final Pattern ARC_DEDICADA = Pattern.compile("arc(?:\\(tm\\))?\\s+[ab]\\d{3}");
+
     private DetectorHardware() {}
+
+    /** Intel Arc sin modelo dedicado (Core Ultra) es una integrada. */
+    private static boolean arcIntegrada(String r) {
+        return (r.contains("arc(tm) graphics") || r.contains("arc graphics"))
+                && !ARC_DEDICADA.matcher(r).find();
+    }
 
     /** vramMb = -1 si es desconocida. */
     public static NivelCalidad elegir(String glRenderer, long vramMb, int hilosCpu, long heapMaxMb) {
@@ -27,7 +35,8 @@ public final class DetectorHardware {
                 || (r.contains("mesa intel") && !r.contains("arc"))
                 || r.contains("radeon(tm) graphics") || r.contains("radeon graphics")
                 || r.contains("radeon vega") || r.contains("vega 8") || r.contains("vega 11")
-                || RADEON_MOVIL.matcher(r).find()) {
+                || RADEON_MOVIL.matcher(r).find()
+                || arcIntegrada(r)) {
             return NivelCalidad.BAJO;
         }
 

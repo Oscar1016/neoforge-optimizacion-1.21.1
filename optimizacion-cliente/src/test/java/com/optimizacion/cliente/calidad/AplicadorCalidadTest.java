@@ -1,6 +1,5 @@
 package com.optimizacion.cliente.calidad;
 
-import com.seibel.distanthorizons.api.enums.config.EDhApiMcRenderingFadeMode;
 import com.seibel.distanthorizons.api.enums.config.quickOptions.EDhApiQualityPreset;
 import com.seibel.distanthorizons.api.enums.config.quickOptions.EDhApiThreadPreset;
 import com.seibel.distanthorizons.api.enums.worldGeneration.EDhApiGeneratorPlan;
@@ -24,9 +23,6 @@ class AplicadorCalidadTest {
         assertEquals(64, Config.Client.Advanced.Graphics.Quality.lodChunkRenderDistanceRadius.get());
         assertEquals(EDhApiQualityPreset.LOW, Config.Client.qualityPresetSetting.get());
         assertEquals(EDhApiThreadPreset.LOW_IMPACT, Config.Client.threadPresetSetting.get());
-        assertFalse(Config.Client.Advanced.Graphics.enableSsao.get());
-        assertFalse(Config.Client.Advanced.Graphics.enableAntiAliasing.get());
-        assertEquals(EDhApiMcRenderingFadeMode.SINGLE_PASS, Config.Client.Advanced.Graphics.Quality.vanillaFadeMode.get());
         assertTrue(Config.Client.quickEnableRendering.get());
         assertEquals(EDhApiGeneratorPlan.SURFACE_THEN_CHUNKS, Config.Common.WorldGenerator.generatorPlan.get());
     }

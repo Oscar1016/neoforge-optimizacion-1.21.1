@@ -43,6 +43,9 @@ public final class OptimizacionClienteMod {
         NeoForge.EVENT_BUS.addListener(ZoomController::onComputeFov);
         NeoForge.EVENT_BUS.addListener(AutoAjusteCliente::onClientTick);
         NeoForge.EVENT_BUS.addListener(CalibracionEventos::onRenderFramePost);
+        NeoForge.EVENT_BUS.addListener(CalibracionEventos::onTecla);
+        NeoForge.EVENT_BUS.addListener(CalibracionEventos::onBotonRaton);
+        NeoForge.EVENT_BUS.addListener(CalibracionEventos::onRueda);
 
         // Soporte automatico en Singleplayer cuando optimizacion_server no esta presente
         NeoForge.EVENT_BUS.addListener(this::onRegisterServerCommands);

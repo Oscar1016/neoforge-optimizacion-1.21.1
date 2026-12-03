@@ -29,6 +29,26 @@ public final class AutoAjusteCliente {
     private AutoAjusteCliente() {
     }
 
+    /**
+     * Quita los detalles de driver del GL_RENDERER (desde el primer " (" y el primer "/") para que
+     * una actualizacion de drivers no se tome como cambio de grafica.
+     */
+    public static String normalizarHuella(String renderer) {
+        if (renderer == null) {
+            return "";
+        }
+        String r = renderer;
+        int i = r.indexOf(" (");
+        if (i >= 0) {
+            r = r.substring(0, i);
+        }
+        i = r.indexOf('/');
+        if (i >= 0) {
+            r = r.substring(0, i);
+        }
+        return r.trim();
+    }
+
     /** Decision pura. */
     public static Accion decidir(boolean primeraVez, boolean hardwareCambio, boolean dhSinTocar) {
         if (hardwareCambio) {
@@ -116,8 +136,10 @@ public final class AutoAjusteCliente {
     }
 
     private static void ejecutar(Minecraft mc, boolean forzar) {
-        String huella = InfoGpu.renderer();
-        String guardada = ClientOptConfig.HUELLA_HARDWARE.get();
+        String renderer = InfoGpu.renderer();
+        String huella = normalizarHuella(renderer);
+        // La huella guardada tambien se normaliza (compatibilidad con valores antiguos)
+        String guardada = normalizarHuella(ClientOptConfig.HUELLA_HARDWARE.get());
         boolean primeraVez = ClientOptConfig.AUTO_AJUSTE_VERSION.get() < VERSION_AUTO_AJUSTE;
         boolean hardwareCambio = !guardada.isEmpty() && !guardada.equals(huella);
         if (!forzar && !primeraVez && !hardwareCambio) {
@@ -129,7 +151,7 @@ public final class AutoAjusteCliente {
 
         switch (accion) {
             case APLICAR -> {
-                NivelCalidad nivel = DetectorHardware.elegir(huella, InfoGpu.vramMb(),
+                NivelCalidad nivel = DetectorHardware.elegir(renderer,InfoGpu.vramMb(),
                         Runtime.getRuntime().availableProcessors(),
                         Runtime.getRuntime().maxMemory() / (1024L * 1024L));
                 AplicadorCalidad.aplicarDh(nivel);

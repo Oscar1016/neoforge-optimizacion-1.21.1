@@ -41,7 +41,7 @@ Desde ese mismo panel también abres los ajustes de cada mod.
 
 ## 4. Pregenerar el mundo sin romper nada
 
-Si quieres dejar cargado un radio alrededor de tu base para explorar luego sin tirones (en Un jugador o siendo operador del servidor), ejecuta:
+Esto es solo para **servidor dedicado**: en Un jugador no hace falta ni existe, porque Distant Horizons genera la vista lejana solo mientras juegas. Si quieres dejar cargado un radio alrededor de tu base para explorar luego sin tirones (siendo operador del servidor), ejecuta:
 
 ```text
 /opt pregen 1500
@@ -53,6 +53,7 @@ Esto pregenera solo la vista lejana alrededor de tu posición. Si quieres guarda
 
 ## 5. Resumen rápido de comandos
 
-* **En servidor / Un jugador:** `/opt pregen <radio>`, `/opt pregen <radio> reales`, `/opt stop`, `/opt status`.
+* **En servidor dedicado:** `/opt pregen <radio>`, `/opt pregen <radio> reales`, `/opt stop`, `/opt status`.
+* **En Un jugador:** solo `/opt status`.
 * **En tu cliente:** `/optc controles <limpiar|restaurar|ocultar on|ocultar off|estado>`, `/optc estado`.
 * **Panel de optimización:** tecla `º` (calidad Mínimo · Bajo · Medio · Alto · Auto y ajustes de cada mod).
