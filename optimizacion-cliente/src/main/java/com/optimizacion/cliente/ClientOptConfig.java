@@ -119,6 +119,7 @@ public final class ClientOptConfig {
             "key.hotbar.8",
             "key.hotbar.9",
             "key.optimizacion_cliente.zoom",
+            "key.optimizacion_cliente.panel",
             "iris.keybind.toggleShaders",
             "iris.keybind.shaderPackSelection",
             "key.push_to_talk",
