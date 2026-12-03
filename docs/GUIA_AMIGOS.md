@@ -9,31 +9,24 @@ Esta guía resume lo único que necesitas para empezar a jugar con el mod en **M
 1. Instala **NeoForge `21.1.262` o superior** para Minecraft **1.21.1**.
 2. Asigna **entre 4 GB y 6 GB de RAM** en tu launcher (si metes muchos mods de contenido extra, puedes subir a 6–8 GB).
 3. Copia el archivo en tu carpeta `mods/`:
-   * **Para jugar (Un jugador o entrar a un servidor):** coloca **`optimizacion-cliente-1.0.0.jar`**.
-   * **Solo para el servidor dedicado:** coloca **`optimizacion-server-1.0.0.jar`**.
+   * **Para jugar (Un jugador o entrar a un servidor):** coloca **`optimizacion-cliente-1.1.0.jar`**.
+   * **Solo para el servidor dedicado:** coloca **`optimizacion-server-1.1.0.jar`**.
 
-No hace falta descargar aparte Sodium, Iris, Distant Horizons, Chunky, Lithium ni nada de eso: **ya vienen dentro del mismo archivo**. Y si tú ya tienes alguno de esos mods en `mods/` (o usas otros como `Embeddium`/`Oculus`), el mod los detecta al arrancar y omite su copia interna para no provocar errores ni crashes.
+No hace falta descargar aparte Sodium, Iris, Distant Horizons, Lithium ni nada de eso: **ya vienen dentro del mismo archivo**. Chunky ya no viene incluido; si quieres usarlo, instálalo aparte y el mod lo respeta y corrige el crash de arranque con Distant Horizons. Y si tú ya tienes alguno de los mods incluidos en `mods/` (o usas otros como `Embeddium`/`Oculus`), el mod los detecta al arrancar y omite su copia interna para no provocar errores ni crashes.
 
 ---
 
-## 2. Ajustar Distant Horizons a tu PC
+## 2. Distant Horizons se ajusta solo
 
-Nada más entrar a tu mundo o servidor, abre el chat (`T`) y elige el perfil que mejor encaje con tu ordenador:
+Al primer arranque el mod elige la calidad de Distant Horizons según tu gráfica. Si el juego va lento, la baja sola; si cambias de gráfica (por ejemplo, de la integrada a la dedicada), vuelve a detectar. Si ya configuraste Distant Horizons a mano, no toca nada.
 
-* **PC modesto o portátil:**
-  ```text
-  /optc dh bajo
-  ```
-* **PC normal / equilibrado:**
-  ```text
-  /optc dh medio
-  ```
-* **PC potente:**
-  ```text
-  /optc dh alto
-  ```
+Si quieres cambiarla tú, pulsa **`º`** para abrir el panel de optimización:
 
-Si ves que te consume demasiados recursos mientras haces otra cosa, puedes pararlo con `/optc dh pausar` y volverlo a activar con `/optc dh reanudar`.
+* **Mínimo:** vista lejana apagada, máximo FPS.
+* **Bajo · Medio · Alto:** calidad fija.
+* **Auto:** vuelve a detectar tu gráfica.
+
+Desde ese mismo panel también abres los ajustes de cada mod.
 
 ---
 
@@ -48,17 +41,19 @@ Si ves que te consume demasiados recursos mientras haces otra cosa, puedes parar
 
 ## 4. Pregenerar el mundo sin romper nada
 
-Si quieres dejar cargado un radio alrededor de tu base para explorar luego sin tirones (en Un jugador o siendo operador del servidor), ejecuta:
+Esto es solo para **servidor dedicado**: en Un jugador no hace falta ni existe, porque Distant Horizons genera la vista lejana solo mientras juegas. Si quieres dejar cargado un radio alrededor de tu base para explorar luego sin tirones (siendo operador del servidor), ejecuta:
 
 ```text
 /opt pregen 1500
 ```
 
-Esto genera los chunks reales con Chunky mientras pausa temporalmente Distant Horizons para que no se pisen ni aparezcan agujeros en el horizonte, y vuelve a encender Distant Horizons al acabar. Puedes revisar cómo va en todo momento con `/opt status`, pausarlo con `/opt pause` o detenerlo con `/opt stop`.
+Esto pregenera solo la vista lejana alrededor de tu posición. Si quieres guardar también los chunks reales (más lento), usa `/opt pregen 1500 reales`. Puedes revisar cómo va en todo momento con `/opt status` o detenerlo con `/opt stop`.
 
 ---
 
 ## 5. Resumen rápido de comandos
 
-* **En servidor / Un jugador:** `/opt pregen <radio>`, `/opt pause`, `/opt resume`, `/opt stop`, `/opt status`, `/opt limpiar`.
-* **En tu cliente:** `/optc dh <bajo|medio|alto|pausar|reanudar>`, `/optc controles <limpiar|restaurar|ocultar on|ocultar off|estado>`, `/optc estado`.
+* **En servidor dedicado:** `/opt pregen <radio>`, `/opt pregen <radio> reales`, `/opt stop`, `/opt status`.
+* **En Un jugador:** solo `/opt status`.
+* **En tu cliente:** `/optc controles <limpiar|restaurar|ocultar on|ocultar off|estado>`, `/optc estado`.
+* **Panel de optimización:** tecla `º` (calidad Mínimo · Bajo · Medio · Alto · Auto y ajustes de cada mod).

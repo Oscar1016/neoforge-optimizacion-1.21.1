@@ -1,4 +1,16 @@
 {
   "key.categories.optimizacion_cliente": "Optimizacion Cliente",
-  "key.optimizacion_cliente.zoom": "Zoom"
+  "key.optimizacion_cliente.zoom": "Zoom",
+  "key.optimizacion_cliente.panel": "Optimization panel",
+  "optimizacion_cliente.panel.titulo": "Optimization",
+  "optimizacion_cliente.panel.minimo": "Minimum",
+  "optimizacion_cliente.panel.bajo": "Low",
+  "optimizacion_cliente.panel.medio": "Medium",
+  "optimizacion_cliente.panel.alto": "High",
+  "optimizacion_cliente.panel.auto": "Auto",
+  "optimizacion_cliente.panel.nivel_actual": "Current level: %s (%s)",
+  "optimizacion_cliente.panel.modo_auto": "automatic",
+  "optimizacion_cliente.panel.modo_manual": "chosen by you",
+  "optimizacion_cliente.panel.mods": "Mod settings",
+  "optimizacion_cliente.panel.sin_dh": "Distant Horizons is not installed: only the normal render distance is adjusted"
 }

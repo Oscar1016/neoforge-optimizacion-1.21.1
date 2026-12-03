@@ -5,13 +5,17 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 
 # Minecraft / NeoForge runs & logs
+# (anclados a la raiz: sin "/" inicial tambien ignoraban paquetes Java como .../core/config/)
 run/
 runs/
 logs/
 crash-reports/
-saves/
-mods/
-config/
+/saves/
+/*/saves/
+/mods/
+/*/mods/
+/config/
+/*/config/
 
 # IDEs
 .idea/

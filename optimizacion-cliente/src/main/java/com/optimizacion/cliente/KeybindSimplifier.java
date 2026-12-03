@@ -266,7 +266,7 @@ public final class KeybindSimplifier {
 
     private static boolean isEssentialOrProtected(KeyMapping mapping, Set<String> essentials) {
         String name = mapping.getName();
-        if (essentials.contains(name)) {
+        if (name.startsWith("key.optimizacion_cliente.") || essentials.contains(name)) {
             return true;
         }
         for (String prefix : ClientOptConfig.PROTECTED_KEY_PREFIXES.get()) {

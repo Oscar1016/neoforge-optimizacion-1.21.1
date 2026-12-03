@@ -8,8 +8,8 @@ Este documento resume la arquitectura del paquete para entender por qué es segu
 
 El proyecto está separado en dos módulos limpios que no comparten paquetes entre sí para evitar errores de carga en NeoForge:
 
-* **`optimizacion-cliente`:** Pensado para el jugador. Carga toda la parte gráfica (FPS, shaders, ocultación detrás de paredes, pantalla sin bordes, ahorro al minimizar), la mejora de memoria/red/física y las utilidades de cliente (perfiles rápidos de Distant Horizons, zoom `Z`, menú de controles limpio y soporte local de `/opt` cuando juegas en Un jugador).
-* **`optimizacion-server`:** Pensado para servidores dedicados. Carga únicamente optimizaciones de lógica, RAM, red, XP y pregeneración, coordinando Chunky ↔ Distant Horizons, vigilando la carga del servidor (`MSPT`) y protegiendo entidades/granjas.
+* **`optimizacion-cliente`:** Pensado para el jugador. Carga toda la parte gráfica (FPS, shaders, ocultación detrás de paredes, pantalla sin bordes, ahorro al minimizar), la mejora de memoria/red/física y las utilidades de cliente (panel de calidad de Distant Horizons con tecla `º`, ajuste automático, zoom `Z`, menú de controles limpio y soporte local de `/opt status` cuando juegas en Un jugador; `/opt pregen` y `/opt stop` son solo de servidor dedicado).
+* **`optimizacion-server`:** Pensado para servidores dedicados. Carga únicamente optimizaciones de lógica, RAM, red, XP y horizonte lejano, ajustando los hilos de Distant Horizons al procesador, vigilando la carga del servidor (`MSPT`) y protegiendo entidades/granjas.
 
 Si alguien coloca por error `optimizacion-cliente` en un servidor dedicado, su cargador detecta el entorno de servidor, ignora todos los mods gráficos de cliente y carga únicamente la base compatible con servidor. Y si alguien tiene ambos `.jar` en Un jugador, `optimizacion-cliente` cede el control de `/opt` a `optimizacion-server` sin duplicar comandos.
 
@@ -26,15 +26,11 @@ Antes de cargar cada mod interno, el cargador revisa qué hay ya en tu perfil:
 
 ---
 
-## 3. Puente seguro Chunky ↔ Distant Horizons
+## 3. Chunky aparte y avisos de Distant Horizons
 
-Usar `Chunky` junto con `Distant Horizons` suele dar dos problemas típicos: errores al iniciar el mundo por orden de carga y saturación o huecos en el horizonte cuando ambos generan terreno a la vez.
-
-El mod lo resuelve en tres pasos:
-* **Arranque ordenado:** Retrasa el enlace entre Distant Horizons y Chunky justo hasta que Chunky termina de inicializar al abrir el mundo.
-* **Pausa y reanudación automática:** Tanto si lanzas `/opt pregen` como si usas el comando nativo `/chunky start`, el puente detecta la tarea activa, pausa la generación distante de Distant Horizons mientras Chunky trabaja y la restaura al acabar o cancelar.
-* **Protección por rendimiento (`MSPT`):** Si durante una pregeneración el servidor supera el umbral seguro de tiempo por tick, Chunky se pausa unos segundos y se reanuda solo cuando el servidor vuelve a ir fluido.
-* **Avisos falsos silenciados:** Como Chunky y DH ya están coordinados, el mod silencia en consola y chat los avisos alarmistas no fatales de Distant Horizons (`Chunky detected`, `G1 Garbage collector detected`, `Low memory detected`, `C2ME missing`, etc.), el aviso de umbral de RAM previo al GC de `AllTheLeaks` y el toast de *Social Interactions* cuando su tecla está desasignada, sin ocultar errores reales.
+`Chunky` ya no viene incluido en el paquete. Si lo instalas aparte, el mod lo respeta y corrige el crash de arranque que aparece al usarlo junto con `Distant Horizons`:
+* **Arranque ordenado:** Retrasa el enlace entre Distant Horizons y Chunky hasta que Chunky termina de inicializar al abrir el mundo.
+* **Avisos falsos silenciados:** El mod silencia en consola y chat los avisos alarmistas no fatales de Distant Horizons (`Chunky detected`, `G1 Garbage collector detected`, `Low memory detected`, `C2ME missing`, etc.), el aviso de umbral de RAM previo al GC de `AllTheLeaks` y el toast de *Social Interactions* cuando su tecla está desasignada, sin ocultar errores reales.
 
 ---
 

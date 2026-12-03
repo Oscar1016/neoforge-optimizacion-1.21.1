@@ -9,7 +9,7 @@ import net.neoforged.fml.ModList;
 import java.util.List;
 
 /**
- * Comandos de cliente (/optc) para presets de DH, limpieza de controles y diagnostico rapido.
+ * Comandos de cliente (/optc) para limpieza de controles y diagnostico rapido.
  */
 public final class OptClientCommands {
     private static final List<String> KNOWN_OPTIMIZATION_MODS = List.of(
@@ -37,12 +37,6 @@ public final class OptClientCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("optc")
-                .then(Commands.literal("dh")
-                        .then(Commands.literal("bajo").executes(ctx -> send(ctx.getSource(), DhClientPresets.applyPreset("bajo"))))
-                        .then(Commands.literal("medio").executes(ctx -> send(ctx.getSource(), DhClientPresets.applyPreset("medio"))))
-                        .then(Commands.literal("alto").executes(ctx -> send(ctx.getSource(), DhClientPresets.applyPreset("alto"))))
-                        .then(Commands.literal("pausar").executes(ctx -> send(ctx.getSource(), DhClientPresets.applyPreset("pausar"))))
-                        .then(Commands.literal("reanudar").executes(ctx -> send(ctx.getSource(), DhClientPresets.applyPreset("reanudar")))))
                 .then(Commands.literal("controles")
                         .then(Commands.literal("limpiar").executes(ctx -> {
                             KeybindSimplifier.CleanSummary summary = KeybindSimplifier.cleanNonEssentialKeybinds();

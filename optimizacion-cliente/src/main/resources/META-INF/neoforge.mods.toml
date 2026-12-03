@@ -9,7 +9,7 @@ displayName = "Optimizacion Cliente"
 authors = "${mod_authors}"
 description = '''
 Mod de optimizacion de cliente para NeoForge 1.21.1.
-Simplifica y limpia la pantalla de Controles, corrige el crash de arranque DH+Chunky en Singleplayer, añade presets rapidos para Distant Horizons (/optc) y optimiza PCs humildes sin chocar con Sodium/Iris/DynamicFPS.
+Simplifica y limpia la pantalla de Controles, corrige el crash de arranque DH+Chunky si Chunky se instala aparte, añade un panel de calidad para Distant Horizons (tecla º) con ajuste automático y optimiza PCs humildes sin chocar con Sodium/Iris/DynamicFPS.
 '''
 
 [[mixins]]

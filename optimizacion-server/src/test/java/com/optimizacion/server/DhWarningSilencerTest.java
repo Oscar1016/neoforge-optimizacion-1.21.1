@@ -14,7 +14,7 @@ class DhWarningSilencerTest {
 
     @BeforeEach
     void resetDhWarnings() {
-        Config.Common.Logging.Warning.resetAllTrue();
+        Config.resetAll();
     }
 
     @Test
