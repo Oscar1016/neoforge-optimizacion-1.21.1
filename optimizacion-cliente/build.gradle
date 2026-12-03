@@ -55,7 +55,6 @@ dependencies {
     bundledMods('maven.modrinth:badoptimizations:vMfAKInY')
 
     bundledMods('maven.modrinth:distanthorizons:9w34y8ai')
-    bundledMods('maven.modrinth:chunky:LuFhm4eU')
     bundledMods('maven.modrinth:lithium:DDUrRVCA')
     bundledMods('maven.modrinth:ferrite-core:x7kQWVju')
     bundledMods('maven.modrinth:modernfix:bxqTIGhS')
@@ -100,7 +99,6 @@ def prepareBundledMods = tasks.register('prepareBundledMods') {
                 'entityculling'    : 'entityculling.jar',
                 'badoptimizations' : 'badoptimizations.jar',
                 'distanthorizons'  : 'distanthorizons.jar',
-                'chunky'           : 'chunky.jar',
                 'lithium'          : 'lithium.jar',
                 'ferrite-core'     : 'ferritecore.jar',
                 'modernfix'        : 'modernfix.jar',

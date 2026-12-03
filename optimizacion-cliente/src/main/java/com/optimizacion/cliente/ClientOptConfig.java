@@ -23,6 +23,8 @@ public final class ClientOptConfig {
     public static final ModConfigSpec.ConfigValue<List<? extends String>> UNFOCUSED_FPS_EXCLUDED_MODS;
     public static final ModConfigSpec.BooleanValue SILENCE_UNNECESSARY_WARNINGS;
 
+    public static final ModConfigSpec.ConfigValue<String> GENERATION_MODE_PREVIOUS;
+
     public static final ModConfigSpec.BooleanValue ENABLE_ZOOM;
     public static final ModConfigSpec.DoubleValue ZOOM_DEFAULT_FACTOR;
     public static final ModConfigSpec.BooleanValue ZOOM_SMOOTH_CAMERA;
@@ -164,6 +166,12 @@ public final class ClientOptConfig {
         SILENCE_UNNECESSARY_WARNINGS = builder
                 .comment("Oculta avisos informativos o alarmistas innecesarios (Chunky detectado en DH, G1GC, memoria baja, C2ME faltante, etc.) manteniendo errores reales.")
                 .define("silenciarAvisosInnecesarios", true);
+        builder.pop();
+
+        builder.push("puente_dh");
+        GENERATION_MODE_PREVIOUS = builder
+                .comment("Uso interno")
+                .define("modoGeneracionPrevio", "");
         builder.pop();
 
         builder.push("zoom");

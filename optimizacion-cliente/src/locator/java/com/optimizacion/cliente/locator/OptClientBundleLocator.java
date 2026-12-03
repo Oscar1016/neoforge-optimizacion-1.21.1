@@ -110,7 +110,6 @@ public final class OptClientBundleLocator implements IDependencyLocator {
 
             // Mods seguros en cliente y servidor
             tryLoad(bundledDir, "distanthorizons.jar", "distanthorizons", present, pipeline, loadedNames, skippedNames);
-            tryLoad(bundledDir, "chunky.jar", "chunky", present, pipeline, loadedNames, skippedNames);
             tryLoad(bundledDir, "lithium.jar", "lithium", present, pipeline, loadedNames, skippedNames, "canary", "radium");
             tryLoad(bundledDir, "ferritecore.jar", "ferritecore", present, pipeline, loadedNames, skippedNames);
             tryLoad(bundledDir, "modernfix.jar", "modernfix", present, pipeline, loadedNames, skippedNames);
