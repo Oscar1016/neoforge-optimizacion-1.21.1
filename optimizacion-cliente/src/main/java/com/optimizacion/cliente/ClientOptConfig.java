@@ -31,6 +31,9 @@ public final class ClientOptConfig {
     public static final ModConfigSpec.ConfigValue<String> NIVEL_ACTUAL;
     public static final ModConfigSpec.ConfigValue<String> NIVEL_RECOMENDADO;
     public static final ModConfigSpec.BooleanValue NIVEL_MANUAL;
+    public static final ModConfigSpec.ConfigValue<String> PRESET_GRAFICOS;
+    public static final ModConfigSpec.BooleanValue PRESET_MANUAL;
+    public static final ModConfigSpec.BooleanValue LUZ_MANUAL;
 
     public static final ModConfigSpec.BooleanValue ENABLE_ZOOM;
     public static final ModConfigSpec.DoubleValue ZOOM_DEFAULT_FACTOR;
@@ -201,6 +204,15 @@ public final class ClientOptConfig {
         NIVEL_MANUAL = builder
                 .comment("Uso interno")
                 .define("nivelManual", false);
+        PRESET_GRAFICOS = builder
+                .comment("Uso interno")
+                .define("presetGraficos", "");
+        PRESET_MANUAL = builder
+                .comment("Uso interno")
+                .define("presetManual", false);
+        LUZ_MANUAL = builder
+                .comment("Uso interno")
+                .define("luzManual", false);
         builder.pop();
 
         builder.push("zoom");

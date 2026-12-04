@@ -14,8 +14,8 @@ Mod **todo-en-uno (`Plug & Play`)** para **Minecraft 1.21.1 (NeoForge)** pensado
 
 ### 1. Paquete todo-en-uno inteligente (`1 archivo en mods/`)
 En lugar de tener 20 o 30 archivos sueltos en tu carpeta `mods/`, el proyecto se divide en dos archivos independientes que ya llevan todo lo necesario dentro:
-* **`optimizacion-cliente` (`Mods` del jugador / Un jugador):** Incluye dentro **16 mods clave** de rendimiento y calidad de vida:
-  * **Gráficos y FPS:** `Sodium`, `Iris`, `ImmediatelyFast`, `EntityCulling`, `BadOptimizations`, `Dynamic FPS` y `Borderless Window`.
+* **`optimizacion-cliente` (`Mods` del jugador / Un jugador):** Incluye dentro **17 mods clave** de rendimiento y calidad de vida:
+  * **Gráficos y FPS:** `Sodium`, `Iris`, `ImmediatelyFast`, `EntityCulling`, `BadOptimizations`, `Dynamic FPS`, `Borderless Window` y `LambDynamicLights` (luz dinámica: la antorcha en la mano ilumina).
   * **Horizonte lejano:** `Distant Horizons`.
   * **Lógica, RAM, XP y red:** `Lithium`, `FerriteCore`, `ModernFix`, `AllTheLeaks`, `Clumps` y `PacketFixer`.
   * **Modelos y conexión:** `ModelFix` y `Fast IP Ping`.
@@ -40,14 +40,14 @@ En lugar de tener 20 o 30 archivos sueltos en tu carpeta `mods/`, el proyecto se
   - Si ya tienes otro gestor de ticks instalado (como `ServerCore` o similar), esta optimización se apaga sola para no duplicar trabajo.
 
 ### 4. Gráficos fluidos, Distant Horizons, Zoom y Controles limpios
-- **Panel de optimización (tecla `º`):** Desde un solo sitio eliges la calidad de Distant Horizons: **Mínimo** (vista lejana apagada, máximo FPS) · **Bajo** · **Medio** · **Alto** · **Auto** (vista lejana apagada; recalcula la recomendación). Bajo/Medio/Alto activan la vista lejana y cuestan FPS. Desde el mismo panel abres los ajustes de cada mod.
+- **Panel de optimización (tecla `º`):** tres filas de botones; la opción activa de cada fila sale en **verde** con una marca ✔ y todos los botones tienen un tooltip. **Gráficos:** Ligero · Equilibrado · Bonito · Ultra · **Auto**. **Luz dinámica** (solo si LambDynamicLights está cargado): Apagada · Rápida · Normal · Bonita. **Vista lejana** (Distant Horizons): Apagada · Corta · Media · Larga (cuestan FPS). Debajo, la lista de ajustes de cada mod.
 - **Zoom clásico (`Z`):** Mantiene el zoom `4x` con cámara suave estilo OptiFine; si instalas un mod de zoom dedicado (`Zoomify`, `Ok Zoomer`, `WI Zoom`, etc.), el zoom integrado se desactiva solo.
 - **Controles sin molestias:** Al arrancar por primera vez limpia únicamente teclas de depuración que nadie usa y resuelve colisiones, **conservando intactos** los controles de tus mods (`Cobblemon`, `Create`, `JEI/EMI/REI`, minimapas, chat de voz, `Iris`, etc.). Además añade un botón rápido en *Opciones → Controles → Asignación de teclas* para ocultar o mostrar las teclas sin asignar.
 - **Ahorro al minimizar:** Reduce el consumo cuando el juego está en segundo plano mediante `Dynamic FPS` (o con su propio limitador de respaldo si quitas `Dynamic FPS`).
 
 ### 5. Ajuste automático
-- **Primer arranque:** la vista lejana (Distant Horizons) viene **apagada** para dar el máximo de FPS en cualquier PC. El panel `º` te recomienda el nivel que aguanta tu gráfica y tú decides si activarla.
-- **Cambio de gráfica:** si cambias de gráfica (p. ej. de la integrada a la dedicada), recalcula la recomendación y te avisa; no activa nada solo.
+- **Primer arranque:** elige solo el **preset de gráficos** que aguanta tu gráfica (Ligero, Equilibrado, Bonito o Ultra: calidad, distancia, nubes, partículas, mipmaps…), activa la luz dinámica del preset y deja la vista lejana (Distant Horizons) **apagada** para el máximo de FPS. El panel `º` te deja cambiarlo todo con un clic.
+- **Cambio de gráfica:** si cambias de gráfica (p. ej. de la integrada a la dedicada), recalcula la recomendación y vuelve a aplicar el preset salvo que lo hayas elegido tú a mano (en ese caso solo te avisa); no activa la vista lejana solo.
 - **Tu configuración manda:** no toca nada si ya configuraste Distant Horizons a mano.
 - **En servidor:** ajusta los hilos de Distant Horizons al procesador.
 
@@ -78,7 +78,7 @@ Disponibles siempre para cada jugador en su propio cliente:
 | `/optc estado` | Muestra la lista de mods de optimización compatibles detectados y activos en tu juego. |
 
 ### Panel de optimización (tecla `º`)
-Pulsa `º` para abrir el panel: elige la calidad de Distant Horizons (**Mínimo** · **Bajo** · **Medio** · **Alto** · **Auto**, que apaga la vista lejana y recalcula la recomendación; el panel muestra el nivel recomendado para tu PC) y accede a los ajustes de cada mod.
+Pulsa `º` para abrir el panel: arriba ves tu gráfica y el preset recomendado; elige **Gráficos** (Ligero · Equilibrado · Bonito · Ultra · **Auto**, que vuelve a todo automático), **Luz dinámica** (si está LambDynamicLights) y **Vista lejana** de Distant Horizons (Apagada · Corta · Media · Larga). La opción activa se marca en verde con ✔; abajo accedes a los ajustes de cada mod.
 
 ---
 

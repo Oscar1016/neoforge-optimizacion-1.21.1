@@ -18,13 +18,15 @@ No hace falta descargar aparte Sodium, Iris, Distant Horizons, Lithium ni nada d
 
 ## 2. Vista lejana (Distant Horizons)
 
-La vista lejana viene **apagada** por defecto para que vayas al máximo de FPS en cualquier PC. El panel `º` te recomienda el nivel según tu gráfica y, si quieres verla, la activas tú sabiendo que cuesta FPS. Si cambias de gráfica (por ejemplo, de la integrada a la dedicada), el mod te avisa del nuevo nivel recomendado, sin activar nada solo. Si ya configuraste Distant Horizons a mano, no toca nada.
+Al primer arranque el mod elige solo los **gráficos** que aguanta tu PC (y activa la luz dinámica: la antorcha en la mano ilumina). La vista lejana viene **apagada** por defecto para que vayas al máximo de FPS en cualquier PC; si quieres verla, la activas tú sabiendo que cuesta FPS. Si cambias de gráfica (por ejemplo, de la integrada a la dedicada), el mod vuelve a elegir los gráficos recomendados (salvo que los hayas elegido tú a mano) y te avisa, sin activar la vista lejana. Si ya configuraste Distant Horizons a mano, no toca nada.
 
 Si quieres cambiarla tú, pulsa **`º`** para abrir el panel de optimización:
 
-* **Mínimo:** vista lejana apagada, máximo FPS.
-* **Bajo · Medio · Alto:** activan la vista lejana (se ve más lejos pero cuesta FPS).
-* **Auto:** vuelve a lo automático (vista lejana apagada).
+* **Gráficos:** Ligero · Equilibrado · Bonito · Ultra, o **Auto** para volver a todo lo automático.
+* **Luz dinámica:** Apagada · Rápida · Normal · Bonita.
+* **Vista lejana:** Apagada · Corta · Media · Larga (activarla cuesta FPS).
+
+La opción activa de cada fila se ve en **verde** con una marca ✔.
 
 Desde ese mismo panel también abres los ajustes de cada mod.
 
@@ -56,4 +58,4 @@ Esto pregenera solo la vista lejana alrededor de tu posición. Si quieres guarda
 * **En servidor dedicado:** `/opt pregen <radio>`, `/opt pregen <radio> reales`, `/opt stop`, `/opt status`.
 * **En Un jugador:** solo `/opt status`.
 * **En tu cliente:** `/optc controles <limpiar|restaurar|ocultar on|ocultar off|estado>`, `/optc estado`.
-* **Panel de optimización:** tecla `º` (calidad Mínimo · Bajo · Medio · Alto · Auto y ajustes de cada mod).
+* **Panel de optimización:** tecla `º` (gráficos, luz dinámica, vista lejana y ajustes de cada mod).

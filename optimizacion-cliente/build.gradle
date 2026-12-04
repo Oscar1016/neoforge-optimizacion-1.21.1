@@ -63,6 +63,8 @@ dependencies {
     bundledMods('maven.modrinth:packet-fixer:2C41Q8WX')
     bundledMods('maven.modrinth:modelfix:X2U8ceG9')
     bundledMods('maven.modrinth:fast-ip-ping:SNWnJAqf')
+    // Jar envoltorio con jar-in-jar (API, SpruceUI, Yumi, PrideLib): se monta tal cual.
+    bundledMods('maven.modrinth:lambdynamiclights:ksaGCvSu')
 }
 
 def resourceTargets = ['META-INF/neoforge.mods.toml']
@@ -108,7 +110,8 @@ def prepareBundledMods = tasks.register('prepareBundledMods') {
                 'clumps'           : 'clumps.jar',
                 'packet-fixer'     : 'packetfixer.jar',
                 'modelfix'         : 'modelfix.jar',
-                'fast-ip-ping'     : 'fastipping.jar'
+                'fast-ip-ping'     : 'fastipping.jar',
+                'lambdynamiclights': 'lambdynamiclights.jar'
         ]
 
         configurations.bundledMods.resolvedConfiguration.resolvedArtifacts.each { artifact ->

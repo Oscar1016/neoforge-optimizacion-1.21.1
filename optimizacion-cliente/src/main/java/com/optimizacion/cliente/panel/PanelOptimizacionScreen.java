@@ -3,7 +3,12 @@ package com.optimizacion.cliente.panel;
 import com.mojang.logging.LogUtils;
 import com.optimizacion.cliente.ClientOptConfig;
 import com.optimizacion.cliente.calidad.AutoAjusteCliente;
+import com.optimizacion.cliente.calidad.InfoGpu;
+import com.optimizacion.cliente.calidad.LuzDinamica;
+import com.optimizacion.cliente.calidad.LuzDinamica.ModoLuz;
 import com.optimizacion.cliente.calidad.NivelCalidad;
+import com.optimizacion.cliente.calidad.PresetGraficos;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -21,24 +26,39 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforgespi.language.IModInfo;
 import org.slf4j.Logger;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
-/** Panel sencillo: nivel de calidad de DH y acceso a los ajustes de cada mod. */
+/** Panel intuitivo: preset de graficos, luz dinamica, vista lejana de DH y acceso a los ajustes de cada mod. */
 public final class PanelOptimizacionScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String P = "optimizacion_cliente.panel.";
     private static final NivelCalidad[] NIVELES = NivelCalidad.values();
+    private static final PresetGraficos[] PRESETS = PresetGraficos.values();
+    private static final ModoLuz[] LUCES = ModoLuz.values();
+    private static final int ALTO_BOTON = 20;
+    private static final int SEPARACION = 4;
+    private static final int ALTO_FILA_LISTA = 24;
+    private static final int GRIS_CLARO = 0xAAAAAA;
 
-    private final Button[] botonesNivel = new Button[NIVELES.length];
-    private Button botonAuto;
+    /** Un boton de opcion: su texto base y si esta activa (se muestra en verde con una marca). */
+    private record Opcion(Button boton, Component nombre, BooleanSupplier activa) {
+    }
+
+    private final List<Opcion> opciones = new ArrayList<>();
     private ListaMods lista;
     private final Map<String, String> nombres = new HashMap<>();
     private List<String> ids = List.of();
-    private Component textoNivel = Component.empty();
-    private Component textoRecomendado = Component.empty();
+    private Component textoPc = Component.empty();
     private boolean sinDh;
+    private boolean hayLuz;
+    private int yRotuloGraficos;
+    private int yRotuloLuz;
+    private int yRotuloVista;
+    private int yRotuloMods;
     /** Mods cuya pantalla resulto no existir o ser el propio panel: no se vuelven a mostrar en esta sesion. */
     private static final java.util.Set<String> SIN_PANTALLA = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -48,40 +68,130 @@ public final class PanelOptimizacionScreen extends Screen {
 
     @Override
     protected void init() {
-        int anchoBoton = Math.max(30, Math.min(60, (this.width - 20 - 4 * 4) / 5));
-        int total = anchoBoton * 5 + 4 * 4;
-        int x0 = (this.width - total) / 2;
-        int yFila = 40;
+        opciones.clear();
         sinDh = !ModList.get().isLoaded("distanthorizons");
+        hayLuz = LuzDinamica.disponible();
+        boolean cargada = ClientOptConfig.SPEC.isLoaded();
+        NivelCalidad recomendado = cargada ? NivelCalidad.desdeNombre(ClientOptConfig.NIVEL_RECOMENDADO.get()) : null;
+        PresetGraficos presetRecomendado = recomendado == null ? null : PresetGraficos.paraNivelRecomendado(recomendado);
 
+        String gpu = AutoAjusteCliente.normalizarHuella(InfoGpu.renderer());
+        textoPc = Component.translatable(P + "tu_pc", gpu.isEmpty() ? "?" : gpu,
+                presetRecomendado == null ? Component.literal("-")
+                        : Component.translatable(P + "preset_" + clave(presetRecomendado)));
+
+        // Distribucion vertical calculada desde el alto: la lista de mods se encoge (minimo 2 filas).
+        int secciones = hayLuz ? 3 : 2;
+        int arriba = 30;
+        int paso = 32;
+        int minimoLista = 2 * ALTO_FILA_LISTA;
+        int fijoAbajo = 12 + 32;
+        if (arriba + secciones * paso + fijoAbajo + minimoLista > this.height) {
+            paso = 30;
+        }
+        int y = arriba;
+        yRotuloGraficos = y;
+        y += paso;
+        if (hayLuz) {
+            yRotuloLuz = y;
+            y += paso;
+        }
+        yRotuloVista = y;
+        y += paso;
+        yRotuloMods = y;
+        int yLista = y + 11;
+
+        int ancho = Math.max(24, Math.min(90, (anchoUtil() - 4 * SEPARACION) / 5));
+
+        // GRAFICOS: 4 presets + Auto
+        int x0 = inicioFila(5, ancho);
+        for (int i = 0; i < PRESETS.length; i++) {
+            PresetGraficos p = PRESETS[i];
+            Component tip = Component.translatable(P + "tip_preset_" + clave(p));
+            if (p == presetRecomendado) {
+                tip = Component.empty().append(Component.translatable(P + "recomendado_tooltip")).append(" - ").append(tip);
+            }
+            anadirOpcion(x0 + i * (ancho + SEPARACION), yRotuloGraficos + 10, ancho,
+                    Component.translatable(P + "preset_" + clave(p)), tip,
+                    () -> {
+                        AutoAjusteCliente.elegirPreset(p);
+                        // El preset trae su luz si el jugador no eligio una a mano
+                        if (hayLuz && !ClientOptConfig.LUZ_MANUAL.get()) {
+                            LuzDinamica.poner(p.modoLuz());
+                        }
+                    },
+                    () -> cargada && p.name().equals(ClientOptConfig.PRESET_GRAFICOS.get()));
+        }
+        anadirOpcion(x0 + 4 * (ancho + SEPARACION), yRotuloGraficos + 10, ancho,
+                Component.translatable(P + "auto"), Component.translatable(P + "tip_auto"),
+                AutoAjusteCliente::volverAAuto,
+                () -> cargada && !ClientOptConfig.PRESET_MANUAL.get() && !ClientOptConfig.LUZ_MANUAL.get()
+                        && !ClientOptConfig.NIVEL_MANUAL.get());
+
+        // LUZ DINAMICA (solo si LambDynamicLights esta cargado)
+        if (hayLuz) {
+            int xl = inicioFila(LUCES.length, ancho);
+            for (int i = 0; i < LUCES.length; i++) {
+                ModoLuz m = LUCES[i];
+                anadirOpcion(xl + i * (ancho + SEPARACION), yRotuloLuz + 10, ancho,
+                        Component.translatable(P + "luz_" + clave(m)),
+                        Component.translatable(P + "tip_luz_" + clave(m)),
+                        () -> AutoAjusteCliente.elegirLuz(m),
+                        () -> LuzDinamica.actual() == m);
+            }
+        }
+
+        // VISTA LEJANA (Distant Horizons)
+        int xv = inicioFila(NIVELES.length, ancho);
         for (int i = 0; i < NIVELES.length; i++) {
             NivelCalidad n = NIVELES[i];
-            Button b = Button.builder(Component.translatable(P + n.name().toLowerCase(java.util.Locale.ROOT)), btn -> {
-                AutoAjusteCliente.elegirManual(n);
-                refrescar();
-            }).bounds(x0 + i * (anchoBoton + 4), yFila, anchoBoton, 20).build();
-            botonesNivel[i] = this.addRenderableWidget(b);
-        }
-        botonAuto = this.addRenderableWidget(Button.builder(Component.translatable(P + "auto"), btn -> {
-            AutoAjusteCliente.volverAAuto();
-            refrescar();
-        }).bounds(x0 + 4 * (anchoBoton + 4), yFila, anchoBoton, 20).build());
-        if (sinDh) {
-            botonAuto.setTooltip(Tooltip.create(Component.translatable(P + "sin_dh")));
+            Component tip = sinDh ? Component.translatable(P + "sin_dh")
+                    : Component.translatable(P + "tip_vista_" + clave(n));
+            anadirOpcion(xv + i * (ancho + SEPARACION), yRotuloVista + 10, ancho,
+                    Component.translatable(P + "vista_" + clave(n)), tip,
+                    () -> AutoAjusteCliente.elegirVistaLejana(n),
+                    () -> cargada && n == NivelCalidad.desdeNombre(ClientOptConfig.NIVEL_ACTUAL.get()));
         }
 
         construirListaMods();
-        int yLista = 78;
-        int altoLista = Math.max(20, this.height - 32 - yLista);
+        int altoLista = Math.max(minimoLista, this.height - 32 - yLista);
         lista = new ListaMods(this.minecraft, this.width, altoLista, yLista);
         for (String id : ids) {
             lista.anadir(id, nombres.get(id));
         }
         this.addRenderableWidget(lista);
 
+        int anchoHecho = Math.min(200, this.width - 20);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, btn -> this.onClose())
-                .bounds(this.width / 2 - 100, this.height - 26, 200, 20).build());
+                .bounds(this.width / 2 - anchoHecho / 2, this.height - 26, anchoHecho, ALTO_BOTON).build());
         refrescar();
+    }
+
+    private int anchoUtil() {
+        return Math.min(this.width - 20, 460);
+    }
+
+    private int inicioFila(int cantidad, int ancho) {
+        int total = ancho * cantidad + SEPARACION * (cantidad - 1);
+        return (this.width - total) / 2;
+    }
+
+    /** Todos los botones quedan siempre activos (nunca grises); la opcion elegida se marca en verde. */
+    private void anadirOpcion(int x, int y, int ancho, Component nombre, Component tip, Runnable accion,
+                              BooleanSupplier activa) {
+        Button b = Button.builder(nombre, btn -> {
+            try {
+                accion.run();
+            } catch (Throwable t) {
+                LOGGER.debug("Fallo al aplicar la opcion del panel", t);
+            }
+            refrescar();
+        }).bounds(x, y, ancho, ALTO_BOTON).tooltip(Tooltip.create(tip)).build();
+        opciones.add(new Opcion(this.addRenderableWidget(b), nombre, activa));
+    }
+
+    private static String clave(Enum<?> e) {
+        return e.name().toLowerCase(java.util.Locale.ROOT);
     }
 
     private void construirListaMods() {
@@ -100,36 +210,17 @@ public final class PanelOptimizacionScreen extends Screen {
     }
 
     private void refrescar() {
-        boolean cargada = ClientOptConfig.SPEC.isLoaded();
-        boolean manual = cargada && ClientOptConfig.NIVEL_MANUAL.get();
-        String nombreNivel = cargada ? ClientOptConfig.NIVEL_ACTUAL.get() : "";
-        NivelCalidad actual = NivelCalidad.desdeNombre(nombreNivel);
-        for (int i = 0; i < NIVELES.length; i++) {
-            botonesNivel[i].active = !(manual && NIVELES[i] == actual);
-        }
-        botonAuto.active = manual;
-        Component nombre = actual == null ? Component.literal("-")
-                : Component.translatable(P + actual.name().toLowerCase(java.util.Locale.ROOT));
-        textoNivel = Component.translatable(P + "nivel_actual", nombre,
-                Component.translatable(P + (manual ? "modo_manual" : "modo_auto")));
-        NivelCalidad recomendado = cargada ? NivelCalidad.desdeNombre(ClientOptConfig.NIVEL_RECOMENDADO.get()) : null;
-        textoRecomendado = Component.translatable(P + "recomendado", recomendado == null ? Component.literal("-")
-                : Component.translatable(P + recomendado.name().toLowerCase(java.util.Locale.ROOT)));
-        for (int i = 0; i < NIVELES.length; i++) {
-            NivelCalidad n = NIVELES[i];
-            Component tip = null;
-            if (sinDh) {
-                tip = Component.translatable(P + "sin_dh");
-            } else {
-                if (n == recomendado) {
-                    tip = Component.translatable(P + "recomendado_tooltip");
-                }
-                if (n != NivelCalidad.MINIMO) {
-                    Component coste = Component.translatable(P + "coste_dh");
-                    tip = tip == null ? coste : Component.empty().append(tip).append("\n").append(coste);
-                }
+        for (Opcion o : opciones) {
+            boolean activa = false;
+            try {
+                activa = o.activa().getAsBoolean();
+            } catch (Throwable t) {
+                LOGGER.debug("No se pudo leer el estado de una opcion del panel", t);
             }
-            botonesNivel[i].setTooltip(tip == null ? null : Tooltip.create(tip));
+            o.boton().setMessage(activa
+                    ? Component.literal("✔ ").append(o.nombre()).withStyle(ChatFormatting.GREEN)
+                    : o.nombre());
+            o.boton().active = true;
         }
     }
 
@@ -159,9 +250,15 @@ public final class PanelOptimizacionScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         g.drawCenteredString(this.font, this.title, this.width / 2, 6, 0xFFFFFF);
-        g.drawCenteredString(this.font, textoNivel, this.width / 2, 17, 0xFFFFFF);
-        g.drawCenteredString(this.font, textoRecomendado, this.width / 2, 27, 0xAAAAAA);
-        g.drawCenteredString(this.font, Component.translatable(P + "mods"), this.width / 2, 66, 0xAAAAAA);
+        g.drawCenteredString(this.font, textoPc, this.width / 2, 18, GRIS_CLARO);
+        int x = (this.width - anchoUtil()) / 2;
+        g.drawString(this.font, Component.translatable(P + "rotulo_graficos"), x, yRotuloGraficos, GRIS_CLARO);
+        if (hayLuz) {
+            g.drawString(this.font, Component.translatable(P + "rotulo_luz"), x, yRotuloLuz, GRIS_CLARO);
+        }
+        g.drawString(this.font, Component.translatable(P + (sinDh ? "rotulo_vista_sin_dh" : "rotulo_vista")), x,
+                yRotuloVista, GRIS_CLARO);
+        g.drawString(this.font, Component.translatable(P + "rotulo_mods"), x, yRotuloMods, GRIS_CLARO);
     }
 
     private final class ListaMods extends ContainerObjectSelectionList<EntradaMod> {
