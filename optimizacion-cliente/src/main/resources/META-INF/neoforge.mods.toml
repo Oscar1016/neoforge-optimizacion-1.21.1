@@ -15,6 +15,9 @@ Simplifica y limpia la pantalla de Controles, corrige el crash de arranque DH+Ch
 [[mixins]]
 config = "optimizacion_cliente.mixins.json"
 
+[[mixins]]
+config = "optimizacion_cliente_comun.mixins.json"
+
 [[dependencies.optimizacion_cliente]]
 modId = "neoforge"
 type = "required"

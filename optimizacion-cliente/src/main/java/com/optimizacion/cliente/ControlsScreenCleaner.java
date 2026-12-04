@@ -1,12 +1,12 @@
 package com.optimizacion.cliente;
 
 import com.mojang.logging.LogUtils;
+import com.optimizacion.cliente.comun.ModsCargados;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.slf4j.Logger;
 
@@ -26,8 +26,7 @@ public final class ControlsScreenCleaner {
     private static final Map<KeyBindsList, List<KeyBindsList.Entry>> ORIGINAL_ENTRIES = new WeakHashMap<>();
     private static Field keyEntryField;
     private static boolean keyFieldLookupAttempted = false;
-    private static volatile List<? extends String> lastControlsExcludedList = null;
-    private static volatile boolean conflictingControlsModPresent = false;
+    private static final ModsCargados.Cache CONFLICTING_CONTROLS_MODS = new ModsCargados.Cache();
 
     private ControlsScreenCleaner() {
     }
@@ -111,20 +110,8 @@ public final class ControlsScreenCleaner {
     }
 
     private static boolean hasConflictingControlsMod() {
-        List<? extends String> current = ClientOptConfig.CONTROLS_SCREEN_EXCLUDED_MODS.get();
-        if (current != lastControlsExcludedList) {
-            boolean found = false;
-            for (String modId : current) {
-                if (ModList.get().isLoaded(modId)) {
-                    found = true;
-                    LOGGER.info("ControlsScreenCleaner desactivado por compatibilidad con '{}'.", modId);
-                    break;
-                }
-            }
-            conflictingControlsModPresent = found;
-            lastControlsExcludedList = current;
-        }
-        return conflictingControlsModPresent;
+        return CONFLICTING_CONTROLS_MODS.alguno(ClientOptConfig.CONTROLS_SCREEN_EXCLUDED_MODS.get(),
+                modId -> LOGGER.info("ControlsScreenCleaner desactivado por compatibilidad con '{}'.", modId));
     }
 
     private static boolean shouldDisplayKey(KeyBindsList.KeyEntry entry) {

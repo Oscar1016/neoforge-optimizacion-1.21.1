@@ -1,5 +1,6 @@
 package com.optimizacion.server;
 
+import com.optimizacion.server.comun.ModsCargados;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.AgeableMob;
@@ -12,7 +13,6 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import java.util.HashSet;
@@ -24,8 +24,7 @@ import java.util.Set;
  * Respeta listas de exclusion para granjas, aldeanos, abejas, bosses y mods externos.
  */
 public final class DistantEntityOptimizer {
-    private static volatile List<? extends String> lastConflictingList = null;
-    private static volatile boolean conflictingModPresent = false;
+    private static final ModsCargados.Cache CONFLICTING_MODS = new ModsCargados.Cache();
 
     private static volatile List<? extends String> lastExcludedNamespacesList = null;
     private static volatile Set<String> cachedExcludedNamespaces = Set.of();
@@ -96,19 +95,7 @@ public final class DistantEntityOptimizer {
     }
 
     private static boolean hasConflictingTickMod() {
-        List<? extends String> current = ServerOptConfig.CONFLICTING_THROTTLE_MODS.get();
-        if (current != lastConflictingList) {
-            boolean found = false;
-            for (String modId : current) {
-                if (ModList.get().isLoaded(modId)) {
-                    found = true;
-                    break;
-                }
-            }
-            conflictingModPresent = found;
-            lastConflictingList = current;
-        }
-        return conflictingModPresent;
+        return CONFLICTING_MODS.alguno(ServerOptConfig.CONFLICTING_THROTTLE_MODS.get());
     }
 
     private static Set<String> getExcludedNamespaces() {

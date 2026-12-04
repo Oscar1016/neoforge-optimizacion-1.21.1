@@ -1,9 +1,10 @@
 package com.optimizacion.server;
 
 import com.mojang.logging.LogUtils;
+import com.optimizacion.server.comun.DhWarningSilencer;
 import com.optimizacion.server.dh.AutoAjusteServidor;
-import com.optimizacion.server.dh.DhPregenBridge;
-import com.optimizacion.server.dh.MedidorMspt;
+import com.optimizacion.server.comun.dh.DhPregenBridge;
+import com.optimizacion.server.comun.dh.MedidorMspt;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -23,10 +24,12 @@ public final class OptimizacionServerMod {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private final MedidorMspt medidor = new MedidorMspt();
-    private final DhPregenBridge bridge = new DhPregenBridge(medidor);
+    private final DhPregenBridge bridge = new DhPregenBridge(medidor, "[Opt]",
+            OptimizacionServerMod::leerModoPrevio, OptimizacionServerMod::guardarModoPrevio);
 
     public OptimizacionServerMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerOptConfig.SPEC);
+        DhWarningSilencer.configurar(ServerOptConfig::shouldSilenceWarnings);
         DhWarningSilencer.installLogFilterIfNeeded();
 
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
@@ -42,6 +45,21 @@ public final class OptimizacionServerMod {
                 ModList.get().isLoaded("distanthorizons"),
                 ModList.get().isLoaded("lithium")
         );
+    }
+
+    private static String leerModoPrevio() {
+        if (!ServerOptConfig.SPEC.isLoaded()) {
+            return "";
+        }
+        return ServerOptConfig.GENERATION_MODE_PREVIOUS.get();
+    }
+
+    private static void guardarModoPrevio(String valor) {
+        if (!ServerOptConfig.SPEC.isLoaded()) {
+            return;
+        }
+        ServerOptConfig.GENERATION_MODE_PREVIOUS.set(valor);
+        ServerOptConfig.SPEC.save();
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {

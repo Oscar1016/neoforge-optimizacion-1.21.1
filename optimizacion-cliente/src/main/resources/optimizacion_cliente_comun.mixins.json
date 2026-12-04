@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.optimizacion.cliente.comun.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "plugin": "com.optimizacion.cliente.mixin.OptClientMixinPlugin",
+  "mixins": [
+    "DhChunkyStartupMixin",
+    "DhStartupWarningsMixin",
+    "AllTheLeaksMemoryWarningMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -2,7 +2,7 @@ package com.optimizacion.cliente.calidad;
 
 import com.mojang.logging.LogUtils;
 import com.optimizacion.cliente.ClientOptConfig;
-import com.optimizacion.cliente.dh.DhConfigReflect;
+import com.optimizacion.cliente.comun.dh.DhConfigReflect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.ClientTickEvent;

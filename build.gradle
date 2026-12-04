@@ -42,6 +42,23 @@ subprojects {
         options.encoding = 'UTF-8'
     }
 
+    // Codigo comun (carpeta comun/ de la raiz): una sola fuente que se copia a cada modulo con el paquete
+    // reescrito (com.optimizacion.comun -> com.optimizacion.<cliente|server>.comun). Los dos jars pueden cargarse
+    // juntos, asi que no pueden compartir paquetes; en ejecucion hay dos copias en paquetes distintos.
+    def paqueteComun = "com.optimizacion.${name.replace('optimizacion-', '')}.comun"
+    def rutaComun = paqueteComun.replace('.', '/')
+    ['main', 'test'].each { origen ->
+        def generar = tasks.register("generarComun${origen.capitalize()}", Copy) {
+            from rootProject.file("comun/src/${origen}/java")
+            into layout.buildDirectory.dir("generated/comun/${origen}")
+            includeEmptyDirs = false
+            filteringCharset = 'UTF-8'
+            eachFile { it.path = it.path.replace('com/optimizacion/comun', rutaComun) }
+            filter { String linea -> linea.replace('com.optimizacion.comun', paqueteComun) }
+        }
+        sourceSets.named(origen) { java.srcDir(generar) }
+    }
+
     dependencies {
         testImplementation platform('org.junit:junit-bom:5.10.2')
         testImplementation 'org.junit.jupiter:junit-jupiter'

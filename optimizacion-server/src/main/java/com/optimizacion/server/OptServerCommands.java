@@ -3,7 +3,7 @@ package com.optimizacion.server;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.optimizacion.server.dh.DhPregenBridge;
+import com.optimizacion.server.comun.dh.DhPregenBridge;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
