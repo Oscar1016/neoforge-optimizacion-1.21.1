@@ -45,6 +45,9 @@ public final class OptClientMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.endsWith(".AllTheLeaksMemoryWarningMixin")) {
             return hasAllTheLeaks && !hasOptServer;
         }
+        if (mixinClassName.endsWith(".ChatSinVerificarToastMixin")) {
+            return true;
+        }
         return false;
     }
 

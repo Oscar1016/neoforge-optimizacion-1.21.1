@@ -72,6 +72,7 @@ public final class OptServerBundleLocator implements IDependencyLocator {
             tryLoad(bundledDir, "alltheleaks.jar", "alltheleaks", present, pipeline, loadedNames, skippedNames);
             tryLoad(bundledDir, "clumps.jar", "clumps", present, pipeline, loadedNames, skippedNames);
             tryLoad(bundledDir, "packetfixer.jar", "packetfixer", present, pipeline, loadedNames, skippedNames);
+            tryLoad(bundledDir, "spark.jar", "spark", present, pipeline, loadedNames, skippedNames);
 
             LOGGER.info("[OptServerBundle] Cargados {} mods integrados ({}). Omitidos por existir: {}",
                     loadedNames.size(), String.join(", ", loadedNames),

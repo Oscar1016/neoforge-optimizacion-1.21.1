@@ -10,7 +10,8 @@
     "AllTheLeaksMemoryWarningMixin"
   ],
   "client": [
-    "DhClientWarningsMixin"
+    "DhClientWarningsMixin",
+    "ChatSinVerificarToastMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -14,11 +14,13 @@ Mod **todo-en-uno (`Plug & Play`)** para **Minecraft 1.21.1 (NeoForge)** pensado
 
 ### 1. Paquete todo-en-uno inteligente (`1 archivo en mods/`)
 En lugar de tener 20 o 30 archivos sueltos en tu carpeta `mods/`, el proyecto se divide en dos archivos independientes que ya llevan todo lo necesario dentro:
-* **`optimizacion-cliente` (`Mods` del jugador / Un jugador):** Incluye dentro **14 mods clave** de rendimiento y calidad de vida:
+* **`optimizacion-cliente` (`Mods` del jugador / Un jugador):** Incluye dentro **16 mods clave** de rendimiento y calidad de vida:
   * **Gráficos y FPS:** `Sodium`, `Iris`, `ImmediatelyFast`, `EntityCulling`, `BadOptimizations`, `Dynamic FPS` y `Borderless Window`.
   * **Horizonte lejano:** `Distant Horizons`.
   * **Lógica, RAM, XP y red:** `Lithium`, `FerriteCore`, `ModernFix`, `AllTheLeaks`, `Clumps` y `PacketFixer`.
-* **`optimizacion-server` (Servidor dedicado):** Incluye únicamente los **7 mods seguros para servidor** (`Distant Horizons`, `Lithium`, `FerriteCore`, `ModernFix`, `AllTheLeaks`, `Clumps` y `PacketFixer`), sin ningún mod gráfico de cliente.
+  * **Modelos y conexión:** `ModelFix` y `Fast IP Ping`.
+  * Además oculta el aviso "Chat messages can't be verified" al entrar en servidores (solo el aviso, el chat no cambia; se puede desactivar con `ocultarAvisoChatNoVerificado` en la config).
+* **`optimizacion-server` (Servidor dedicado):** Incluye únicamente los **8 mods seguros para servidor** (`Distant Horizons`, `Lithium`, `FerriteCore`, `ModernFix`, `AllTheLeaks`, `Clumps`, `PacketFixer` y `spark`), sin ningún mod gráfico de cliente.
 
 **Detección automática sin duplicados:**
 - Si ya tienes en `mods/` alguno de los mods incluidos (por ejemplo una versión propia de `Sodium`) o una alternativa incompatible (como `Embeddium` u `Oculus`), el cargador interno **omite automáticamente** su copia interna para evitar crashes por mod duplicado y respeta el mod que hayas puesto tú.
@@ -84,7 +86,20 @@ Pulsa `º` para abrir el panel: elige la calidad de Distant Horizons (**Mínimo*
 
 1. Usa **Minecraft 1.21.1** con **NeoForge 21.1.262 o superior**.
 2. Mete en la carpeta `mods/`:
-   * **Jugadores / Un jugador:** solo `optimizacion-cliente-1.1.1.jar`.
-   * **Servidor dedicado:** solo `optimizacion-server-1.1.1.jar`.
+   * **Jugadores / Un jugador:** solo `optimizacion-cliente-1.2.0.jar`.
+   * **Servidor dedicado:** solo `optimizacion-server-1.2.0.jar`.
 3. Asigna **entre 4 GB y 6 GB de RAM** (o más solo si juegas un modpack gigante).
 4. Entra al mundo. Pulsa `º` para abrir el panel si quieres cambiar la calidad (no hace falta: la vista lejana viene apagada para máximo FPS).
+
+---
+
+## Mods descartados a propósito
+
+Se probaron o valoraron y se dejaron fuera para no arriesgar compatibilidad ni estabilidad:
+* **Chunky:** provoca huecos con Distant Horizons.
+* **Sodium Extra:** exige exactamente Sodium 0.8.13; el paquete lleva 0.8.14, así que daría crash.
+* **Noisium:** toca la generación de terreno; sin pruebas con Distant Horizons 3.3.3.
+* **FastWorkbench / FastFurnace:** necesitan la librería Placebo en cliente y servidor; FastFurnace está en beta.
+* **No Chat Reports:** cambia la firma del chat y puede bloquearlo en servidores que la exigen (por eso solo se oculta el aviso).
+* **Ksyxis / Alternate Current / ServerCore / Let Me Despawn / AI Improvements:** cambian granjas, redstone, spawns o IA de mobs.
+* **C2ME / Moonrise / ScalableLux:** en alfa o beta.

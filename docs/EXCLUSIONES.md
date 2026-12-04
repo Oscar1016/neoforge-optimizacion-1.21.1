@@ -38,3 +38,10 @@ Toda la configuración de servidor puede ajustarse si lo necesitas en `<carpeta 
 * **Zoom:** Si instalas `Ok Zoomer`, `Zoomify`, `WI Zoom`, `Just Zoom` o `Logical Zoom`, el zoom integrado (`Z`) se desactiva automáticamente.
 * **Segundo plano:** Si mantienes `Dynamic FPS` o añades `FPS Reducer`, ellos controlan la limitación de FPS al minimizar la ventana.
 * **Avisos innecesarios (`silenciarAvisosInnecesarios`):** Activado por defecto tanto en cliente como en servidor para ocultar avisos informativos/alarmistas redundantes (como `Chunky detected`, `G1 Garbage collector detected`, `Low memory detected`, `Insufficient memory detected`, `C2ME missing` en DH o avisos de umbral de heap en `AllTheLeaks`), conservando errores reales de renderizado o versión.
+* **Aviso de chat no verificado (`ocultarAvisoChatNoVerificado`):** Activado por defecto en cliente; oculta solo el aviso "Chat messages can't be verified" al entrar en servidores, sin cambiar la firma ni el funcionamiento del chat.
+
+---
+
+## 4. Mods descartados a propósito
+
+No se incluyen porque pueden dar fallos o cambiar mecánicas: `Chunky` (huecos con DH), `Sodium Extra` (exige exactamente Sodium 0.8.13 y el paquete lleva 0.8.14), `Noisium` (toca la generación de terreno), `FastWorkbench`/`FastFurnace` (necesitan Placebo; FastFurnace en beta), `No Chat Reports` (cambia la firma del chat), `Ksyxis`/`Alternate Current`/`ServerCore`/`Let Me Despawn`/`AI Improvements` (granjas, redstone, spawns o IA) y `C2ME`/`Moonrise`/`ScalableLux` (alfa/beta). Lista completa en el README.

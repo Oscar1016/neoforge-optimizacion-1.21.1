@@ -32,6 +32,8 @@ Antes de cargar cada mod interno, el cargador revisa qué hay ya en tu perfil:
 * **Arranque ordenado:** Retrasa el enlace entre Distant Horizons y Chunky hasta que Chunky termina de inicializar al abrir el mundo.
 * **Avisos falsos silenciados:** El mod silencia en consola y chat los avisos alarmistas no fatales de Distant Horizons (`Chunky detected`, `G1 Garbage collector detected`, `Low memory detected`, `C2ME missing`, etc.), el aviso de umbral de RAM previo al GC de `AllTheLeaks` y el toast de *Social Interactions* cuando su tecla está desasignada, sin ocultar errores reales.
 
+Tambien oculta el toast vanilla "Chat messages can't be verified" mediante un mixin propio (`ChatSinVerificarToastMixin`) que solo cancela ese aviso concreto; no se usa `No Chat Reports` porque cambia la firma del chat. El cliente suma `ModelFix` y `Fast IP Ping`, y el servidor suma `spark` (perfilador), todos con la misma deteccion de duplicados. Los mods descartados a proposito estan listados en el README.
+
 ---
 
 ## 4. Ahorro seguro de servidor y protección de granjas
