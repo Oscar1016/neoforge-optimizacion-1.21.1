@@ -8,7 +8,7 @@ Este documento resume la arquitectura del paquete para entender por qué es segu
 
 El proyecto está separado en dos módulos limpios que no comparten paquetes entre sí para evitar errores de carga en NeoForge:
 
-* **`optimizacion-cliente`:** Pensado para el jugador. Carga toda la parte gráfica (FPS, shaders, ocultación detrás de paredes, pantalla sin bordes, ahorro al minimizar), la mejora de memoria/red/física y las utilidades de cliente (panel de calidad de Distant Horizons con tecla `º`, ajuste automático con vista lejana apagada por defecto y nivel recomendado según tu gráfica, zoom `Z`, menú de controles limpio y soporte local de `/opt status` cuando juegas en Un jugador; `/opt pregen` y `/opt stop` son solo de servidor dedicado).
+* **`optimizacion-cliente`:** Pensado para el jugador. Carga toda la parte gráfica (FPS, shaders, ocultación detrás de paredes, pantalla sin bordes, ahorro al minimizar), la mejora de memoria/red/física y las utilidades de cliente (panel `º` con presets de gráficos, luz dinámica (LambDynamicLights, acceso por reflexión) y vista lejana de Distant Horizons, ajuste automático del preset según tu gráfica con vista lejana apagada por defecto, zoom `Z`, menú de controles limpio y soporte local de `/opt status` cuando juegas en Un jugador; `/opt pregen` y `/opt stop` son solo de servidor dedicado).
 * **`optimizacion-server`:** Pensado para servidores dedicados. Carga únicamente optimizaciones de lógica, RAM, red, XP y horizonte lejano, ajustando los hilos de Distant Horizons al procesador, vigilando la carga del servidor (`MSPT`) y protegiendo entidades/granjas.
 
 Si alguien coloca por error `optimizacion-cliente` en un servidor dedicado, su cargador detecta el entorno de servidor, ignora todos los mods gráficos de cliente y carga únicamente la base compatible con servidor. Y si alguien tiene ambos `.jar` en Un jugador, `optimizacion-cliente` cede el control de `/opt` a `optimizacion-server` sin duplicar comandos.
@@ -31,6 +31,8 @@ Antes de cargar cada mod interno, el cargador revisa qué hay ya en tu perfil:
 `Chunky` ya no viene incluido en el paquete. Si lo instalas aparte, el mod lo respeta y corrige el crash de arranque que aparece al usarlo junto con `Distant Horizons`:
 * **Arranque ordenado:** Retrasa el enlace entre Distant Horizons y Chunky hasta que Chunky termina de inicializar al abrir el mundo.
 * **Avisos falsos silenciados:** El mod silencia en consola y chat los avisos alarmistas no fatales de Distant Horizons (`Chunky detected`, `G1 Garbage collector detected`, `Low memory detected`, `C2ME missing`, etc.), el aviso de umbral de RAM previo al GC de `AllTheLeaks` y el toast de *Social Interactions* cuando su tecla está desasignada, sin ocultar errores reales.
+
+Tambien oculta el toast vanilla "Chat messages can't be verified" mediante un mixin propio (`ChatSinVerificarToastMixin`) que solo cancela ese aviso concreto; no se usa `No Chat Reports` porque cambia la firma del chat. El cliente suma `ModelFix` y `Fast IP Ping`, y el servidor suma `spark` (perfilador), todos con la misma deteccion de duplicados. Los mods descartados a proposito estan listados en el README.
 
 ---
 

@@ -2,6 +2,7 @@ package com.optimizacion.cliente;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
+import com.optimizacion.cliente.comun.ModsCargados;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -247,12 +248,7 @@ public final class KeybindSimplifier {
     }
 
     private static boolean hasDedicatedControlsMod() {
-        for (String modId : ClientOptConfig.CONTROLS_SCREEN_EXCLUDED_MODS.get()) {
-            if (ModList.get().isLoaded(modId)) {
-                return true;
-            }
-        }
-        return false;
+        return ModsCargados.alguno(ClientOptConfig.CONTROLS_SCREEN_EXCLUDED_MODS.get());
     }
 
     private static boolean isDebugOrNoisyKey(String name) {

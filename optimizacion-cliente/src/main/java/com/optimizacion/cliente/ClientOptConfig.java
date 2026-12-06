@@ -22,6 +22,7 @@ public final class ClientOptConfig {
     public static final ModConfigSpec.IntValue UNFOCUSED_FPS_LIMIT;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> UNFOCUSED_FPS_EXCLUDED_MODS;
     public static final ModConfigSpec.BooleanValue SILENCE_UNNECESSARY_WARNINGS;
+    public static final ModConfigSpec.BooleanValue HIDE_UNVERIFIED_CHAT_WARNING;
 
     public static final ModConfigSpec.ConfigValue<String> GENERATION_MODE_PREVIOUS;
 
@@ -30,6 +31,9 @@ public final class ClientOptConfig {
     public static final ModConfigSpec.ConfigValue<String> NIVEL_ACTUAL;
     public static final ModConfigSpec.ConfigValue<String> NIVEL_RECOMENDADO;
     public static final ModConfigSpec.BooleanValue NIVEL_MANUAL;
+    public static final ModConfigSpec.ConfigValue<String> PRESET_GRAFICOS;
+    public static final ModConfigSpec.BooleanValue PRESET_MANUAL;
+    public static final ModConfigSpec.BooleanValue LUZ_MANUAL;
 
     public static final ModConfigSpec.BooleanValue ENABLE_ZOOM;
     public static final ModConfigSpec.DoubleValue ZOOM_DEFAULT_FACTOR;
@@ -173,6 +177,9 @@ public final class ClientOptConfig {
         SILENCE_UNNECESSARY_WARNINGS = builder
                 .comment("Oculta avisos informativos o alarmistas innecesarios (Chunky detectado en DH, G1GC, memoria baja, C2ME faltante, etc.) manteniendo errores reales.")
                 .define("silenciarAvisosInnecesarios", true);
+        HIDE_UNVERIFIED_CHAT_WARNING = builder
+                .comment("Oculta el aviso 'Chat messages can't be verified' al entrar en servidores (solo el aviso; no cambia el chat).")
+                .define("ocultarAvisoChatNoVerificado", true);
         builder.pop();
 
         builder.push("puente_dh");
@@ -197,6 +204,15 @@ public final class ClientOptConfig {
         NIVEL_MANUAL = builder
                 .comment("Uso interno")
                 .define("nivelManual", false);
+        PRESET_GRAFICOS = builder
+                .comment("Uso interno")
+                .define("presetGraficos", "");
+        PRESET_MANUAL = builder
+                .comment("Uso interno")
+                .define("presetManual", false);
+        LUZ_MANUAL = builder
+                .comment("Uso interno")
+                .define("luzManual", false);
         builder.pop();
 
         builder.push("zoom");
@@ -224,6 +240,10 @@ public final class ClientOptConfig {
         if (SPEC.isLoaded()) {
             SPEC.save();
         }
+    }
+
+    public static boolean shouldHideUnverifiedChatWarning() {
+        return !SPEC.isLoaded() || HIDE_UNVERIFIED_CHAT_WARNING.get();
     }
 
     public static boolean shouldSilenceWarnings() {

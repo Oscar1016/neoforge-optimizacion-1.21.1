@@ -1,6 +1,6 @@
 package com.optimizacion.cliente.calidad;
 
-import com.optimizacion.cliente.dh.DhConfigReflect;
+import com.optimizacion.cliente.comun.dh.DhConfigReflect;
 import net.minecraft.client.Options;
 
 /** Aplica un NivelCalidad a la config de Distant Horizons (por reflexion) y a las opciones vanilla. */

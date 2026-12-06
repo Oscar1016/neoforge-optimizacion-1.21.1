@@ -2,6 +2,7 @@ package com.optimizacion.cliente;
 
 import com.mojang.logging.LogUtils;
 import com.optimizacion.cliente.calidad.AutoAjusteCliente;
+import com.optimizacion.cliente.comun.DhWarningSilencer;
 import com.optimizacion.cliente.panel.PanelTecla;
 import net.minecraft.commands.Commands;
 import net.neoforged.api.distmarker.Dist;
@@ -28,6 +29,7 @@ public final class OptimizacionClienteMod {
 
     public OptimizacionClienteMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.CLIENT, ClientOptConfig.SPEC);
+        DhWarningSilencer.configurar(ClientOptConfig::shouldSilenceWarnings);
         DhWarningSilencer.installLogFilterIfNeeded();
 
         modEventBus.addListener(this::onLoadComplete);

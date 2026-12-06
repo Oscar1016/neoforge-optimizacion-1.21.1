@@ -54,6 +54,7 @@ dependencies {
     bundledMods('curse.maven:alltheleaks-1091339:9498307')
     bundledMods('maven.modrinth:clumps:jo7lDoK4')
     bundledMods('maven.modrinth:packet-fixer:2C41Q8WX')
+    bundledMods('maven.modrinth:spark:v5qtqRQi')
 }
 
 def resourceTargets = ['META-INF/neoforge.mods.toml']
@@ -90,7 +91,8 @@ def prepareBundledMods = tasks.register('prepareBundledMods') {
                 'modernfix'      : 'modernfix.jar',
                 'alltheleaks'    : 'alltheleaks.jar',
                 'clumps'         : 'clumps.jar',
-                'packet-fixer'   : 'packetfixer.jar'
+                'packet-fixer'   : 'packetfixer.jar',
+                'spark'          : 'spark.jar'
         ]
 
         configurations.bundledMods.resolvedConfiguration.resolvedArtifacts.each { artifact ->

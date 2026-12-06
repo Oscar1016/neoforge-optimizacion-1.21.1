@@ -9,8 +9,8 @@ Esta guía resume lo único que necesitas para empezar a jugar con el mod en **M
 1. Instala **NeoForge `21.1.262` o superior** para Minecraft **1.21.1**.
 2. Asigna **entre 4 GB y 6 GB de RAM** en tu launcher (si metes muchos mods de contenido extra, puedes subir a 6–8 GB).
 3. Descarga el archivo desde **[⬇️ Descargar la última versión](https://github.com/Oscar1016/neoforge-optimizacion-1.21.1/releases/latest)** y cópialo en tu carpeta `mods/`:
-   * **Para jugar (Un jugador o entrar a un servidor):** coloca **`optimizacion-cliente-1.1.1.jar`**.
-   * **Solo para el servidor dedicado:** coloca **`optimizacion-server-1.1.1.jar`**.
+   * **Para jugar (Un jugador o entrar a un servidor):** coloca **`optimizacion-cliente-1.2.0.jar`**.
+   * **Solo para el servidor dedicado:** coloca **`optimizacion-server-1.2.0.jar`**.
 
 No hace falta descargar aparte Sodium, Iris, Distant Horizons, Lithium ni nada de eso: **ya vienen dentro del mismo archivo**. Chunky ya no viene incluido; si quieres usarlo, instálalo aparte y el mod lo respeta y corrige el crash de arranque con Distant Horizons. Y si tú ya tienes alguno de los mods incluidos en `mods/` (o usas otros como `Embeddium`/`Oculus`), el mod los detecta al arrancar y omite su copia interna para no provocar errores ni crashes.
 
@@ -18,13 +18,15 @@ No hace falta descargar aparte Sodium, Iris, Distant Horizons, Lithium ni nada d
 
 ## 2. Vista lejana (Distant Horizons)
 
-La vista lejana viene **apagada** por defecto para que vayas al máximo de FPS en cualquier PC. El panel `º` te recomienda el nivel según tu gráfica y, si quieres verla, la activas tú sabiendo que cuesta FPS. Si cambias de gráfica (por ejemplo, de la integrada a la dedicada), el mod te avisa del nuevo nivel recomendado, sin activar nada solo. Si ya configuraste Distant Horizons a mano, no toca nada.
+Al primer arranque el mod elige solo los **gráficos** que aguanta tu PC (y activa la luz dinámica: la antorcha en la mano ilumina). La vista lejana viene **apagada** por defecto para que vayas al máximo de FPS en cualquier PC; si quieres verla, la activas tú sabiendo que cuesta FPS. Si cambias de gráfica (por ejemplo, de la integrada a la dedicada), el mod vuelve a elegir los gráficos recomendados (salvo que los hayas elegido tú a mano) y te avisa, sin activar la vista lejana. Si ya configuraste Distant Horizons a mano, no toca nada.
 
 Si quieres cambiarla tú, pulsa **`º`** para abrir el panel de optimización:
 
-* **Mínimo:** vista lejana apagada, máximo FPS.
-* **Bajo · Medio · Alto:** activan la vista lejana (se ve más lejos pero cuesta FPS).
-* **Auto:** vuelve a lo automático (vista lejana apagada).
+* **Gráficos:** Ligero · Equilibrado · Bonito · Ultra, o **Auto** para volver a todo lo automático.
+* **Luz dinámica:** Apagada · Rápida · Normal · Bonita.
+* **Vista lejana:** Apagada · Corta · Media · Larga (activarla cuesta FPS).
+
+La opción activa de cada fila se ve en **verde** con una marca ✔.
 
 Desde ese mismo panel también abres los ajustes de cada mod.
 
@@ -56,4 +58,4 @@ Esto pregenera solo la vista lejana alrededor de tu posición. Si quieres guarda
 * **En servidor dedicado:** `/opt pregen <radio>`, `/opt pregen <radio> reales`, `/opt stop`, `/opt status`.
 * **En Un jugador:** solo `/opt status`.
 * **En tu cliente:** `/optc controles <limpiar|restaurar|ocultar on|ocultar off|estado>`, `/optc estado`.
-* **Panel de optimización:** tecla `º` (calidad Mínimo · Bajo · Medio · Alto · Auto y ajustes de cada mod).
+* **Panel de optimización:** tecla `º` (gráficos, luz dinámica, vista lejana y ajustes de cada mod).

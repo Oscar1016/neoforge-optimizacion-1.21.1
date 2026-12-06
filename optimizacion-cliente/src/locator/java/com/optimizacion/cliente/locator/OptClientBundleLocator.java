@@ -106,6 +106,10 @@ public final class OptClientBundleLocator implements IDependencyLocator {
                 tryLoad(bundledDir, "borderlesswindow.jar", "borderlesswindow", present, pipeline, loadedNames, skippedNames);
                 tryLoad(bundledDir, "entityculling.jar", "entityculling", present, pipeline, loadedNames, skippedNames);
                 tryLoad(bundledDir, "badoptimizations.jar", "badoptimizations", present, pipeline, loadedNames, skippedNames);
+                tryLoad(bundledDir, "modelfix.jar", "modelfix", present, pipeline, loadedNames, skippedNames);
+                tryLoad(bundledDir, "fastipping.jar", "fastipping", present, pipeline, loadedNames, skippedNames);
+                tryLoad(bundledDir, "lambdynamiclights.jar", "lambdynlights", present, pipeline, loadedNames, skippedNames,
+                        "sodiumdynamiclights", "ryoamiclights");
             }
 
             // Mods seguros en cliente y servidor

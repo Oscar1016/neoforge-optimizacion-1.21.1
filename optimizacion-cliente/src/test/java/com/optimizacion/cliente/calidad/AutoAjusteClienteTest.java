@@ -59,10 +59,8 @@ class AutoAjusteClienteTest {
 
     @Test
     void mensajes() {
-        assertEquals("[OptCliente] Vista lejana desactivada para maximo FPS.",
-                AutoAjusteCliente.mensajePrimerArranque(NivelCalidad.MINIMO));
-        assertEquals("[OptCliente] Vista lejana desactivada para maximo FPS. Tu PC puede con el nivel BAJO: pulsa º para activarla.",
-                AutoAjusteCliente.mensajePrimerArranque(NivelCalidad.BAJO));
+        assertEquals("[OptCliente] Graficos ajustados a tu PC (Equilibrado), luz dinamica activada y vista lejana apagada para maximo FPS. Pulsa º para cambiarlo.",
+                AutoAjusteCliente.mensajePrimerArranque(PresetGraficos.EQUILIBRADO));
     }
 
     @Test

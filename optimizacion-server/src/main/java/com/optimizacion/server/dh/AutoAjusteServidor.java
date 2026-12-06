@@ -1,5 +1,7 @@
 package com.optimizacion.server.dh;
 
+import com.optimizacion.server.comun.dh.DhConfigReflect;
+
 /**
  * Ajuste unico de los hilos de DH en el primer arranque, solo si el usuario no los toco.
  */

@@ -1,8 +1,8 @@
 package com.optimizacion.cliente;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.optimizacion.cliente.dh.DhPregenBridge;
-import com.optimizacion.cliente.dh.MedidorMspt;
+import com.optimizacion.cliente.comun.dh.DhPregenBridge;
+import com.optimizacion.cliente.comun.dh.MedidorMspt;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.MinecraftServer;
@@ -17,7 +17,8 @@ import java.util.function.BooleanSupplier;
 public final class LocalSingleplayerBridge {
     private final BooleanSupplier optServerLoadedCheck;
     private final MedidorMspt medidor = new MedidorMspt();
-    private final DhPregenBridge pregen = new DhPregenBridge(medidor);
+    private final DhPregenBridge pregen = new DhPregenBridge(medidor, "[Opt Local]",
+            LocalSingleplayerBridge::leerModoPrevio, LocalSingleplayerBridge::guardarModoPrevio);
 
     public LocalSingleplayerBridge() {
         this(() -> isModLoaded("optimizacion_server"));
@@ -30,6 +31,21 @@ public final class LocalSingleplayerBridge {
     private static boolean isModLoaded(String modId) {
         ModList modList = ModList.get();
         return modList != null && modList.isLoaded(modId);
+    }
+
+    private static String leerModoPrevio() {
+        if (!ClientOptConfig.SPEC.isLoaded()) {
+            return "";
+        }
+        return ClientOptConfig.GENERATION_MODE_PREVIOUS.get();
+    }
+
+    private static void guardarModoPrevio(String valor) {
+        if (!ClientOptConfig.SPEC.isLoaded()) {
+            return;
+        }
+        ClientOptConfig.GENERATION_MODE_PREVIOUS.set(valor);
+        ClientOptConfig.saveIfLoaded();
     }
 
     public boolean shouldHandleLocally() {

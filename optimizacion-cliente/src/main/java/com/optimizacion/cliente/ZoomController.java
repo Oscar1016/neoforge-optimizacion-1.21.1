@@ -1,13 +1,11 @@
 package com.optimizacion.cliente;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.optimizacion.cliente.comun.ModsCargados;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-
-import java.util.List;
 
 /**
  * Zoom estilo OptiFine (tecla Z por defecto, aumento 4x y camara suave mientras se mantiene pulsada).
@@ -21,8 +19,7 @@ public final class ZoomController {
             "key.categories.optimizacion_cliente"
     );
 
-    private static volatile List<? extends String> lastZoomExcludedList = null;
-    private static volatile boolean conflictingZoomModPresent = false;
+    private static final ModsCargados.Cache CONFLICTING_ZOOM_MODS = new ModsCargados.Cache();
     private static boolean wasZooming = false;
     private static boolean modifiedSmoothCamera = false;
     private static boolean previousSmoothCamera = false;
@@ -62,19 +59,7 @@ public final class ZoomController {
     }
 
     public static boolean isExternalZoomModLoaded() {
-        List<? extends String> current = ClientOptConfig.ZOOM_EXCLUDED_MODS.get();
-        if (current != lastZoomExcludedList) {
-            boolean found = false;
-            for (String modId : current) {
-                if (ModList.get().isLoaded(modId)) {
-                    found = true;
-                    break;
-                }
-            }
-            conflictingZoomModPresent = found;
-            lastZoomExcludedList = current;
-        }
-        return conflictingZoomModPresent;
+        return CONFLICTING_ZOOM_MODS.alguno(ClientOptConfig.ZOOM_EXCLUDED_MODS.get());
     }
 
     private static void restoreSmoothCameraIfNeeded() {

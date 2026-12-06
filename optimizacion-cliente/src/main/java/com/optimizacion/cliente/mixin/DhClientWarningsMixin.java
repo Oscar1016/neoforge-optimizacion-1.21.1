@@ -1,7 +1,7 @@
 package com.optimizacion.cliente.mixin;
 
 import com.optimizacion.cliente.ClientOptConfig;
-import com.optimizacion.cliente.DhWarningSilencer;
+import com.optimizacion.cliente.comun.DhWarningSilencer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
